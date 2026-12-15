@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:incendia_webpage/main.dart';
+import 'package:incendia_webpage/utils/whatsapp.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('WhatsApp enquiries', () {
+    test('message lists filled fields in bold and skips empty ones', () {
+      final message = buildWhatsAppMessage('Hello', {
+        'Student': 'Asha',
+        'Grade': 'Grade 10',
+        'Message': '   ',
+      });
+      expect(message, 'Hello\n\n*Student:* Asha\n*Grade:* Grade 10');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('link targets the Incendia number with the text encoded', () {
+      final uri = whatsappUri('Hi & welcome\n*Grade:* 9');
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/${SiteInfo.whatsappNumber}');
+      expect(uri.queryParameters['text'], 'Hi & welcome\n*Grade:* 9');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('link without a message has no text parameter', () {
+      expect(whatsappUri().hasQuery, isFalse);
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('every nav and footer route is registered', () {
+    for (final route in [
+      '/', '/about', '/values', '/team', '/academics', '/life-skills',
+      '/schedule', '/admissions', '/fees', '/faqs', '/gallery', '/careers',
+      '/contact',
+    ]) {
+      expect(appRoutes.containsKey(route), isTrue, reason: route);
+    }
   });
 }

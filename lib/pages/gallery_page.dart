@@ -1,181 +1,170 @@
-// Gallery Page
 import 'package:flutter/material.dart';
-import 'package:incendia_webpage/components/custom_drawer.dart';
-import '../components/custom_navbar.dart';
+
+import '../components/enquiry_form.dart';
+import '../components/site_scaffold.dart';
+import '../components/ui.dart';
+import '../theme/app_theme.dart';
+
+/// Gallery tiles. Add real photos by setting `image` to an asset path
+/// (and listing it under `assets` in pubspec.yaml).
+class GalleryItem {
+  final IconData icon;
+  final String title;
+  final String caption;
+  final List<Color> colors;
+  final String? image;
+
+  const GalleryItem(this.icon, this.title, this.caption, this.colors, {this.image});
+}
 
 class GalleryPage extends StatelessWidget {
   const GalleryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    final isTablet = MediaQuery.of(context).size.width >= 768 && MediaQuery.of(context).size.width < 1024;
-    
-    return Scaffold(
-      appBar: CustomNavbar(
-        title: 'Gallery',
-        showBackButton: true,
-      ),
-      drawer: CustomDrawer(),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(isMobile ? 12 : 16),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(isMobile ? 20 : isTablet ? 24 : 28),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF002B5B), Color(0xFF1E3A8A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+    const tiles = [
+      GalleryItem(Icons.account_balance_rounded, 'Classrooms', 'Small-batch learning spaces',
+          [Color(0xFF1F2937), Color(0xFF111827)]),
+      GalleryItem(Icons.mic_rounded, 'Life-skills workshops', 'Speaking, debating, presenting',
+          [Color(0xFF7C2D12), Color(0xFF1C1917)]),
+      GalleryItem(Icons.science_rounded, 'Hands-on learning', 'Experiments and projects',
+          [Color(0xFF064E3B), Color(0xFF022C22)]),
+      GalleryItem(Icons.emoji_events_rounded, 'Celebrations', 'Results days and milestones',
+          [Color(0xFF713F12), Color(0xFF1C1917)]),
+      GalleryItem(Icons.handshake_rounded, 'Parent meetings', 'Progress, together',
+          [Color(0xFF1E3A8A), Color(0xFF0F172A)]),
+      GalleryItem(Icons.celebration_rounded, 'Events', 'Showcases and presentations',
+          [Color(0xFF581C87), Color(0xFF1E1B4B)]),
+    ];
+
+    return SiteScaffold(
+      children: [
+        const PageHero(
+          eyebrow: 'Gallery',
+          title: 'Life at Incendia.',
+          lead: 'A look inside our classrooms, workshops and celebrations.',
+        ),
+        Container(
+          color: AppColors.ink,
+          child: Section(
+            background: Colors.transparent,
+            verticalPadding: 0,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 96),
+              child: Reveal(
+                child: ResponsiveGrid(
+                  spacing: 16,
+                  children: [for (final t in tiles) _GalleryTile(t)],
                 ),
-                borderRadius: BorderRadius.circular(isMobile ? 16 : 20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 15,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.photo_library, 
-                    size: isMobile ? 50 : isTablet ? 60 : 70, 
-                    color: Color(0xFFFFB300)
-                  ),
-                  SizedBox(height: isMobile ? 15 : 20),
-                  Text(
-                    'Campus Gallery',
-                    style: TextStyle(
-                      fontSize: isMobile ? 24 : isTablet ? 28 : 32, 
-                      fontWeight: FontWeight.bold, 
-                      color: Colors.white,
-                      fontFamily: 'Poppins',
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: isMobile ? 8 : 12),
-                  Text(
-                    'Explore our modern facilities and learning spaces',
-                    style: TextStyle(
-                      fontSize: isMobile ? 14 : isTablet ? 16 : 18,
-                      color: Colors.white.withOpacity(0.9),
-                      fontFamily: 'Inter',
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
               ),
             ),
-            SizedBox(height: isMobile ? 20 : isTablet ? 25 : 30),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isMobile = constraints.maxWidth < 768;
-                final isTablet = constraints.maxWidth >= 768 && constraints.maxWidth < 1024;
-                final crossAxisCount = isMobile ? 2 : isTablet ? 3 : 4;
-                
-                return GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: isMobile ? 12 : isTablet ? 16 : 20,
-                  mainAxisSpacing: isMobile ? 12 : isTablet ? 16 : 20,
-                  childAspectRatio: isMobile ? 0.9 : isTablet ? 1.0 : 1.1,
-                  children: [
-                    _buildGalleryItem(Icons.class_, 'Classrooms', 'Modern learning spaces', isMobile, isTablet),
-                    _buildGalleryItem(Icons.library_books, 'Library', 'Extensive book collection', isMobile, isTablet),
-                    _buildGalleryItem(Icons.science, 'Laboratory', 'Well-equipped labs', isMobile, isTablet),
-                    _buildGalleryItem(Icons.sports_soccer, 'Sports', 'Athletic facilities', isMobile, isTablet),
-                    _buildGalleryItem(Icons.computer, 'Computer Lab', 'Latest technology', isMobile, isTablet),
-                    _buildGalleryItem(Icons.restaurant, 'Cafeteria', 'Healthy meals', isMobile, isTablet),
-                    _buildGalleryItem(Icons.theater_comedy, 'Auditorium', 'Events and presentations', isMobile, isTablet),
-                    _buildGalleryItem(Icons.pool, 'Swimming Pool', 'Recreational activities', isMobile, isTablet),
-                  ],
-                );
-              },
+          ),
+        ),
+        CtaBand(
+          title: 'See it in person.',
+          lead: 'Visit the centre during a free demo class.',
+          actions: [
+            PillButton(
+              label: 'Book a free demo',
+              large: true,
+              onPressed: () => showEnquirySheet(context),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
+}
 
-  Widget _buildGalleryItem(IconData icon, String title, String subtitle, bool isMobile, bool isTablet) {
-    return Container(
-      padding: EdgeInsets.all(isMobile ? 12 : isTablet ? 14 : 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(isMobile ? 10 : isTablet ? 12 : 14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: isMobile ? 6 : isTablet ? 8 : 10,
-            offset: Offset(0, isMobile ? 2 : isTablet ? 3 : 4),
-          ),
-          BoxShadow(
-            color: Color(0xFFFFB300).withOpacity(0.1),
-            blurRadius: isMobile ? 10 : isTablet ? 15 : 20,
-            offset: Offset(0, isMobile ? 3 : isTablet ? 5 : 7),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: isMobile ? 40 : isTablet ? 45 : 50,
-            height: isMobile ? 40 : isTablet ? 45 : 50,
+class _GalleryTile extends StatefulWidget {
+  final GalleryItem tile;
+  const _GalleryTile(this.tile);
+
+  @override
+  State<_GalleryTile> createState() => _GalleryTileState();
+}
+
+class _GalleryTileState extends State<_GalleryTile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.tile;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: AnimatedScale(
+        scale: _hover ? 1.02 : 1,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        child: AspectRatio(
+          aspectRatio: 4 / 3,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.inkBorder),
               gradient: LinearGradient(
-                colors: [Color(0xFFFFB300), Color(0xFFFFD54F)],
+                colors: t.colors,
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(isMobile ? 10 : isTablet ? 11 : 12),
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0xFFFFB300).withOpacity(0.3),
-                  blurRadius: 6,
-                  offset: Offset(0, 3),
+              image: t.image == null
+                  ? null
+                  : DecorationImage(image: AssetImage(t.image!), fit: BoxFit.cover),
+            ),
+            child: Stack(
+              children: [
+                if (t.image == null)
+                  Center(
+                    child: Icon(t.icon, size: 56, color: Colors.white.withValues(alpha: 0.85)),
+                  ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.6),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: 18,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.title, style: AppText.title(color: Colors.white, size: 19)),
+                      const SizedBox(height: 2),
+                      Text(t.caption,
+                          style: AppText.body(color: AppColors.textOnDarkMuted, size: 14)),
+                    ],
+                  ),
+                ),
+                if (t.image == null)
+                  Positioned(
+                    top: 14,
+                    right: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text('Photos coming soon',
+                          style: AppText.label(color: AppColors.textOnDarkMuted, size: 11)),
+                    ),
+                  ),
               ],
             ),
-            child: Icon(
-              icon, 
-              color: Colors.white, 
-              size: isMobile ? 20 : isTablet ? 22 : 24
-            ),
           ),
-          SizedBox(height: isMobile ? 8 : isTablet ? 10 : 12),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: isMobile ? 12 : isTablet ? 13 : 14, 
-              fontWeight: FontWeight.bold, 
-              color: Color(0xFF002B5B),
-              fontFamily: 'Poppins',
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          SizedBox(height: isMobile ? 3 : isTablet ? 4 : 5),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: isMobile ? 9 : isTablet ? 10 : 11, 
-              color: Color(0xFF666666),
-              fontFamily: 'Inter',
-              height: 1.2,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ),
       ),
     );
   }

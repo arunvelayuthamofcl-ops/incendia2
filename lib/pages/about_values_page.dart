@@ -1,179 +1,94 @@
 import 'package:flutter/material.dart';
-import 'package:incendia_webpage/components/custom_drawer.dart';
-import '../components/custom_navbar.dart';
 
-class OurValuesPage extends StatelessWidget {
-  const OurValuesPage({super.key});
+import '../components/enquiry_form.dart';
+import '../components/site_scaffold.dart';
+import '../components/ui.dart';
+import '../theme/app_theme.dart';
+
+class AboutValuesPage extends StatelessWidget {
+  const AboutValuesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-    return Scaffold(
-      appBar: CustomNavbar.withAnnouncement(
-        title: 'Our Values',
-        showBackButton: true,
-      ),
-      drawer: CustomDrawer(),
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              height: 260,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF002B5B), Color(0xFF1E3A8A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(
-                      Icons.star_rounded,
-                      size: 56,
-                      color: Color(0xFFFFB300),
-                    ),
-                    SizedBox(height: 16),
-                    Text(
-                      'Our Values',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontFamily: 'Poppins',
+    final mobile = Breakpoints.isMobile(context);
+    const values = [
+      ('01', 'Every student is seen.',
+          'Small batches mean no one hides at the back. Mentors know each student’s strengths, gaps and goals.'),
+      ('02', 'Every question matters.',
+          'Asking “why” is encouraged, never judged. Curiosity is where understanding begins.'),
+      ('03', 'Every spark finds its flame.',
+          'We help each student find what they’re good at and build the confidence to pursue it.'),
+      ('04', 'Marks open doors. Mindset shapes destinies.',
+          'We care about results, and about the person who earns them.'),
+    ];
+
+    return SiteScaffold(
+      children: [
+        const PageHero(
+          eyebrow: 'Our values',
+          title: 'What we stand for.',
+          lead: 'Trusted by parents. Loved by students. Four ideas guide everything we do.',
+        ),
+        Section(
+          maxWidth: 920,
+          child: Column(
+            children: [
+              for (final (i, v) in values.indexed)
+                Reveal(
+                  delay: Duration(milliseconds: 80 * i),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: mobile ? 32 : 48),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: i == 0
+                            ? BorderSide.none
+                            : const BorderSide(color: AppColors.hairline),
                       ),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'What we stand for at Incendia',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
-                        fontFamily: 'Inter',
-                      ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: mobile ? 48 : 110,
+                          child: ShaderMask(
+                            shaderCallback: (r) => AppColors.flameGradient.createShader(r),
+                            child: Text(
+                              v.$1,
+                              style: AppText.title(color: Colors.white, size: mobile ? 22 : 34),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(v.$2,
+                                  style: AppText.headline(context)
+                                      .copyWith(fontSize: mobile ? 26 : 40)),
+                              const SizedBox(height: 12),
+                              Text(v.$3, style: AppText.lead(context)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(isMobile ? 16 : 20),
-              child: _ValuesBody(isMobile: isMobile),
+            ],
+          ),
+        ),
+        CtaBand(
+          title: 'See our values in a real class.',
+          lead: 'Book a free demo — no pressure, no commitment.',
+          actions: [
+            PillButton(
+              label: 'Book a free demo',
+              large: true,
+              onPressed: () => showEnquirySheet(context),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ValuesBody extends StatelessWidget {
-  final bool isMobile;
-
-  const _ValuesBody({required this.isMobile});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.all(isMobile ? 20 : 25),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: const [
-              _ValueItem('Every student is seen', Icons.visibility),
-              _ValueItem('Every question matters', Icons.help_outline),
-              _ValueItem('Every spark finds its flame', Icons.local_fire_department),
-            ],
-          ),
-        ),
-        const SizedBox(height: 30),
-        Container(
-          padding: EdgeInsets.all(isMobile ? 20 : 25),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFB300).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFFFFB300).withOpacity(0.3),
-              width: 2,
-            ),
-          ),
-          child: Column(
-            children: const [
-              Text(
-                'Trusted by parents. Loved by students.',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF002B5B),
-                  fontFamily: 'Poppins',
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 10),
-              Text(
-                'Where marks open doors, but mindset shapes destinies.',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFF4A5568),
-                  fontFamily: 'Inter',
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
       ],
-    );
-  }
-}
-
-class _ValueItem extends StatelessWidget {
-  final String text;
-  final IconData icon;
-
-  const _ValueItem(this.text, this.icon);
-
-  @override
-  Widget build(BuildContext context) {
-    final isMobile = MediaQuery.of(context).size.width < 768;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: const Color(0xFFFFB300),
-            size: isMobile ? 22 : 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: isMobile ? 14 : 15,
-                color: const Color(0xFF4A5568),
-                fontFamily: 'Inter',
-                height: 1.5,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
