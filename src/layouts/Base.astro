@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
-import { site } from '../data/site';
+import { site, plans } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DemoDialog from '../components/DemoDialog.astro';
@@ -11,16 +11,20 @@ import { whatsappUrl } from '../scripts/whatsapp';
 interface Props {
   title?: string;
   description?: string;
+  /** Programme the page is about: pre-ticks it in the bottom bar's demo form. */
+  interest?: string;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, interest = '' } = Astro.props;
+const barMessage = `Hi Incendia! I'd like to know more${interest ? ` about ${interest}` : ''}.`;
 const fullTitle = title ? `${title} · Incendia` : `Incendia · Demonstration-led tuition for Grades 9–12, Bengaluru`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
 const ogImage = new URL('/og.png', site.url).href;
 
+// Helps Google show Incendia for local searches ("tuition in Indiranagar").
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'EducationalOrganization',
+  '@type': ['EducationalOrganization', 'LocalBusiness'],
   name: site.name,
   url: site.url,
   description: site.description,
@@ -30,9 +34,23 @@ const jsonLd = {
     '@type': 'PostalAddress',
     addressLocality: 'Indiranagar, Bengaluru',
     addressRegion: 'Karnataka',
+    postalCode: '560038',
     addressCountry: 'IN',
   },
   hasMap: site.mapsUrl,
+  areaServed: 'Bengaluru',
+  priceRange: '₹9,500–₹42,000',
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Programmes and fees',
+    itemListElement: plans.map((p) => ({
+      '@type': 'Offer',
+      name: `${p.name} (${p.duration})`,
+      description: p.who,
+      price: p.price.replace(/[^0-9]/g, ''),
+      priceCurrency: 'INR',
+    })),
+  },
 };
 ---
 
@@ -58,6 +76,17 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {site.ga4 && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4}`}></script>
+        <script is:inline define:vars={{ id: site.ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -67,10 +96,11 @@ const jsonLd = {
     </main>
     <Footer />
 
-    <div class="action-bar">
-      <button class="btn btn--primary" type="button" data-demo>Book a free demo</button>
-      <a class="btn btn--whatsapp" href={whatsappUrl(site.whatsapp, "Hi Incendia! I'd like to know more.")} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-        <Icon name="message-circle" size={22} />
+    <!-- Phones and tablets: booking is always one tap away. -->
+    <div class="action-bar" data-src="bottom bar">
+      <button class="btn btn--primary" type="button" data-demo={interest}>Book a free demo</button>
+      <a class="btn btn--whatsapp" href={whatsappUrl(site.whatsapp, barMessage)} target="_blank" rel="noopener">
+        <Icon name="message-circle" size={20} /> WhatsApp
       </a>
     </div>
 

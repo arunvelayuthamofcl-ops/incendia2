@@ -13,6 +13,8 @@ export const site = {
   area: 'Indiranagar, Bengaluru',
   mapsUrl: 'https://maps.app.goo.gl/m6bMEkJgmfFU8QcBA',
   since: 2020,
+  /** Google Analytics 4 measurement ID (looks like G-XXXXXXX). Leave empty for none. */
+  ga4: '',
 };
 
 export const nav = [
@@ -73,7 +75,11 @@ export const programmes = [
   },
 ] as const;
 
-/** Fee plans, as published on the previous site. */
+/**
+ * Fee plans, as published on the previous site. `approx` breaks the fee
+ * down the way parents compare tuition; `who` and `interest` feed the
+ * plan's details panel and the demo form.
+ */
 export const plans = [
   {
     id: 'board-prep',
@@ -81,6 +87,9 @@ export const plans = [
     for: 'CBSE / ICSE',
     price: '₹18,000',
     duration: '3 months',
+    approx: 'About ₹6,000 a month',
+    who: 'CBSE and ICSE students in Grades 9–12 who want strong board marks and a real understanding of Maths and Science.',
+    interest: 'Academics',
     includes: ['Demonstration-led classes', 'Weekly tests', 'Doubt-clearing'],
   },
   {
@@ -89,6 +98,9 @@ export const plans = [
     for: 'IB',
     price: '₹24,000',
     duration: '3 months',
+    approx: 'About ₹8,000 a month',
+    who: 'IB students who need subject coaching plus guidance on Internal Assessments and the Extended Essay.',
+    interest: 'Academics',
     includes: ['Subject coaching', 'IA & Extended Essay support', 'Weekly tests'],
   },
   {
@@ -97,6 +109,9 @@ export const plans = [
     for: 'Any board',
     price: '₹9,500',
     duration: '6 weeks',
+    approx: 'About ₹1,600 a week',
+    who: 'Students from any board who want practical skills: money, communication, well-being and more.',
+    interest: 'Life Skills',
     includes: ['Hands-on weekend modules', 'Real-world projects', 'Small groups'],
   },
   {
@@ -105,6 +120,9 @@ export const plans = [
     for: 'Academics + Life Skills',
     price: '₹42,000',
     duration: '6 months',
+    approx: 'About ₹7,000 a month',
+    who: 'Families who want board coaching and life skills together, with monthly updates on progress.',
+    interest: 'Academics',
     includes: ['Everything in Board Prep', 'Life-skills modules', 'Monthly parent updates'],
     featured: true,
   },

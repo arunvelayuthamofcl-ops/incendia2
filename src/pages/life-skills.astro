@@ -5,11 +5,13 @@ import SubNav from '../components/SubNav.astro';
 import Icon from '../components/Icon.astro';
 import LifeSkillsRail from '../components/LifeSkillsRail.astro';
 import CtaBand from '../components/CtaBand.astro';
+import PlanCard from '../components/PlanCard.astro';
+import PlanPeeks from '../components/PlanPeeks.astro';
 import { plans } from '../data/site';
 const plan = plans.find((p) => p.id === 'life-skills')!;
 ---
 
-<Base title="Life Skills" description="12 hands-on life-skills modules for Grades 9–12: money, communication, digital safety, emotional intelligence, first aid and more. Weekend batches in Indiranagar, Bengaluru.">
+<Base interest="Life Skills" title="Life Skills" description="12 hands-on life-skills modules for Grades 9–12: money, communication, digital safety, emotional intelligence, first aid and more. Weekend batches in Indiranagar, Bengaluru.">
   <PageHero crumb="Life Skills" eyebrow="Life Skills · Any board" title="The skills school forgets to teach." lead="Twelve practical, activity-based modules — from budgeting and public speaking to first aid and career readiness. Taught in small weekend groups.">
     <button class="btn btn--primary btn--lg" type="button" data-demo="Life Skills">Book a free demo class</button>
     <a class="btn btn--ghost-dark btn--lg" href="#fee">See the fee</a>
@@ -28,10 +30,10 @@ const plan = plans.find((p) => p.id === 'life-skills')!;
         <p class="eyebrow">How sessions work</p>
         <h2 class="h2">Learned by doing, not by listening.</h2>
       </div>
-      <div class="grid grid--3">
-        <article class="card reveal"><div class="card__icon tint-green"><Icon name="hand" size={24} /></div><h3>Hands-on activities</h3><p>Role-plays, budgets, debates and real scenarios. Every session has students doing, not just hearing.</p></article>
-        <article class="card reveal"><div class="card__icon tint-green"><Icon name="users" size={24} /></div><h3>Small weekend groups</h3><p>Weekend batches that don’t clash with school, in groups small enough for everyone to take part.</p></article>
-        <article class="card reveal"><div class="card__icon tint-green"><Icon name="rocket" size={24} /></div><h3>Real-world projects</h3><p>Students apply each module to something real, so the skill sticks long after the session.</p></article>
+      <div class="features">
+        <div class="feature reveal"><div class="card__icon tint-green"><Icon name="hand" size={24} /></div><h3>Hands-on activities</h3><p>Role-plays, budgets, debates and real scenarios. Every session has students doing, not just hearing.</p></div>
+        <div class="feature reveal"><div class="card__icon tint-green"><Icon name="users" size={24} /></div><h3>Small weekend groups</h3><p>Weekend batches that don’t clash with school, in groups small enough for everyone to take part.</p></div>
+        <div class="feature reveal"><div class="card__icon tint-green"><Icon name="rocket" size={24} /></div><h3>Real-world projects</h3><p>Students apply each module to something real, so the skill sticks long after the session.</p></div>
       </div>
     </div>
   </section>
@@ -43,15 +45,13 @@ const plan = plans.find((p) => p.id === 'life-skills')!;
         <h2 class="h2">{plan.name}</h2>
         <p class="lead" style="margin-top:16px">Open to students from every board. Also included in the Full Pathway with academics.</p>
       </div>
-      <article class="card plan reveal">
-        <p class="plan__price">{plan.price}</p>
-        <p class="plan__per">for {plan.duration}</p>
-        <ul class="checks">{plan.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
-        <button class="btn btn--dark" type="button" data-demo="Life Skills">Book a free demo</button>
-        <a class="link" href="/admissions#fees">Compare all plans →</a>
-      </article>
+      <div>
+        <PlanCard plan={plan} />
+        <p style="margin-top:16px"><a class="link" href="/admissions#fees">Compare all plans →</a></p>
+      </div>
     </div>
   </section>
 
+  <PlanPeeks items={[plan]} group="plans" />
   <CtaBand interest="Life Skills" title="Let them try one module, free." />
 </Base>

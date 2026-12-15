@@ -152,9 +152,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .menu nav a { font-size: 30px; font-weight: 750; letter-spacing: -0.03em; padding: 8px 0; }
 .menu__foot { margin-top: auto; display: grid; gap: 10px; padding-top: 16px; }
 
-/* Mobile bottom action bar (Apple Store style) */
+/* Bottom action bar on phones and tablets (Apple Store style): shown
+   wherever the header's own Book button is hidden. */
 .action-bar { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 1060px) {
   .action-bar {
     display: flex; gap: 10px; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
@@ -162,8 +163,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     border-top: 1px solid rgb(0 0 0 / 0.08);
   }
   .action-bar .btn { flex: 1; min-height: 48px; }
-  .action-bar .btn--whatsapp { flex: 0 0 auto; width: 52px; padding: 0; }
-  body { padding-bottom: 76px; }
+  .action-bar .btn--whatsapp { flex: 0 0 auto; padding: 0 18px; gap: 8px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 721px) and (max-width: 1060px) {
+  .action-bar { justify-content: center; }
+  .action-bar .btn { flex: 0 1 280px; }
 }
 
 /* ---------- Hero ---------- */
@@ -236,6 +241,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 button.card__stretch { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 button.card__stretch:focus-visible { outline: none; }
 button.card__stretch:focus-visible::after { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* Buttons inside a clickable card sit above the card-wide click area. */
+.card__action { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .plan--featured.card--link:hover { border-color: var(--ink); box-shadow: 0 26px 60px -18px rgb(0 0 0 / 0.5); }
+}
+.plan--featured .card__more { color: var(--brand-bright); }
 .card__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgb(194 65 12 / 0.08); color: var(--brand); margin-bottom: 6px; }
 .card h3 { font-size: 20px; letter-spacing: -0.02em; line-height: 1.25; }
 .card p { color: var(--muted); font-size: 16px; }
@@ -367,7 +378,16 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 .dialog__body { padding: clamp(24px, 4vw, 40px); }
 .dialog__close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 999px; border: 0; background: rgb(0 0 0 / 0.06); cursor: pointer; display: grid; place-items: center; z-index: 2; }
 .dialog__close:hover { background: rgb(0 0 0 / 0.1); }
-.module-dialog .dialog__hero { padding: 28px clamp(24px, 4vw, 40px) 28px; color: #fff; position: relative; }
+.peek .dialog__hero { padding: 28px clamp(24px, 4vw, 40px) 28px; color: #fff; position: relative; overflow: hidden; }
+.plan-peek .dialog__hero { background: var(--ink); }
+.plan-peek .dialog__hero::before { content: ''; position: absolute; width: 520px; height: 520px; right: -240px; bottom: -320px; background: radial-gradient(circle, rgb(249 115 22 / 0.5), transparent 65%); }
+.plan-peek .dialog__hero > * { position: relative; }
+.plan-peek__price { margin-top: 18px; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.plan-peek__price span { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--on-dark-muted); }
+.plan-peek__approx { margin-top: 8px; font-size: 15px; color: var(--brand-bright); font-weight: 600; }
+.peek-h { font-size: 15px; font-weight: 700; margin: 22px 0 10px; }
+.peek-h:first-child { margin-top: 0; }
+.peek-steps { padding-left: 20px; display: grid; gap: 6px; color: #3a3a3c; font-size: 15.5px; }
 .module-dialog .dialog__hero .icon { width: 48px; height: 48px; margin-bottom: 16px; }
 .dialog__kicker { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 .dialog__title { font-size: 36px; margin-top: 6px; outline: none; }
@@ -380,7 +400,7 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 /* Notion "side peek": on wide screens the module opens as a panel on the
    right, without a backdrop, so the cards stay visible and clickable. */
 @media (min-width: 900px) {
-  .module-dialog.is-side {
+  .peek.is-side {
     position: fixed; z-index: 55; inset: calc(var(--stick, var(--header-h)) + 12px) 12px auto auto; margin: 0;
     width: min(460px, 42vw); height: auto; max-height: calc(100dvh - var(--stick, var(--header-h)) - 24px); border-radius: 20px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.06);
@@ -388,7 +408,7 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
   }
   @keyframes peek-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 }
-@media (prefers-reduced-motion: reduce) { .module-dialog.is-side { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .peek.is-side { animation: none; } }
 
 /* ---------- Forms ---------- */
 .form { display: grid; gap: 18px; }
@@ -466,7 +486,9 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 
 /* ---------- Fees ---------- */
 .plan { padding: 30px; gap: 12px; }
-.plan__price { font-size: 42px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-top: 10px; }
+.plan .plan__approx { color: var(--brand); font-size: 14.5px; font-weight: 600; margin-top: -6px; }
+.plan--featured.plan .plan__approx { color: var(--brand-bright); }
+.plan .plan__price, .plan__price { font-size: 42px; color: inherit; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-top: 10px; }
 .plan__per { color: var(--muted); font-size: 15px; }
 .plan--featured { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
 .plan--featured .plan__per, .plan--featured p { color: var(--on-dark-muted); }
@@ -490,7 +512,21 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 .contact-row small { display: block; color: var(--muted); font-size: 13.5px; }
 .contact-row strong { font-weight: 650; }
 
+/* ---------- Plain feature lists (information, not buttons, so no box) ---------- */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
+.features--2 { grid-template-columns: repeat(2, 1fr); }
+.feature { padding-top: 22px; border-top: 2px solid var(--text); display: grid; gap: 8px; align-content: start; }
+.feature h3 { font-size: 21px; letter-spacing: -0.02em; line-height: 1.25; }
+.feature p { color: var(--muted); font-size: 16px; }
+.feature .card__icon { margin-bottom: 4px; }
+@media (max-width: 860px) { .features, .features--2 { grid-template-columns: 1fr; } }
+
 /* ---------- Team ---------- */
+.person { display: flex; gap: 18px; align-items: flex-start; }
+.person .avatar { flex: none; }
+.person h3 { font-size: 20px; letter-spacing: -0.02em; }
+.person__role { color: var(--brand); font-weight: 600; font-size: 15px; margin: 2px 0 6px; }
+.person p:not(.person__role) { color: var(--muted); font-size: 16px; }
 .avatar { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: #fff; background: var(--flame); margin-bottom: 6px; }
 
 /* ---------- Final CTA ---------- */

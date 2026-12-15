@@ -1,5 +1,6 @@
 // Site-wide behaviour: demo form, dialogs, rails and scroll reveals.
 import { buildMessage, openWhatsApp } from './whatsapp';
+import { sourceOf, track, withRef } from './analytics';
 
 const WHATSAPP = document.documentElement.dataset.whatsapp ?? '';
 
@@ -7,12 +8,13 @@ const WHATSAPP = document.documentElement.dataset.whatsapp ?? '';
 const wide = window.matchMedia('(min-width: 900px)');
 let returnFocus: HTMLElement | null = null;
 
-const isSidePeek = (d: HTMLDialogElement) => d.classList.contains('module-dialog') && wide.matches;
+// Module and plan panels are "peeks": side panels on wide screens.
+const isSidePeek = (d: HTMLDialogElement) => d.classList.contains('peek') && wide.matches;
 
 function openDialog(dialog: HTMLDialogElement, from?: HTMLElement | null) {
   if (from) returnFocus = from;
-  // Only one module panel at a time.
-  document.querySelectorAll<HTMLDialogElement>('dialog.module-dialog[open]').forEach((d) => d !== dialog && d.close());
+  // Only one panel at a time.
+  document.querySelectorAll<HTMLDialogElement>('dialog.peek[open]').forEach((d) => d !== dialog && d.close());
   if (dialog.open) return;
   if (isSidePeek(dialog)) {
     // Notion-style side peek: non-modal, so the cards stay usable.
@@ -57,22 +59,24 @@ document.addEventListener('click', (e) => {
   if (dialog) {
     e.preventDefault();
     openDialog(dialog, trigger);
+    track('details_open', { panel: dialog.id });
   }
 });
 
-// Previous / next module inside a module panel.
-const modules = [...document.querySelectorAll<HTMLDialogElement>('dialog.module-dialog')];
+// Previous / next inside a panel: moves between panels of the same group
+// (the 12 modules, or the fee plans on the page).
 document.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-peek]');
   if (!btn) return;
   const current = btn.closest('dialog') as HTMLDialogElement;
-  const i = modules.indexOf(current);
-  const next = modules[(i + (btn.dataset.peek === 'next' ? 1 : -1) + modules.length) % modules.length];
+  const group = [...document.querySelectorAll<HTMLDialogElement>(`dialog.peek[data-group="${current.dataset.group}"]`)];
+  const i = group.indexOf(current);
+  const next = group[(i + (btn.dataset.peek === 'next' ? 1 : -1) + group.length) % group.length];
   const keepModal = current.open && !current.classList.contains('is-side');
   current.close();
   if (keepModal) { next.classList.remove('is-side'); next.showModal(); } else openDialog(next);
   // Keep the matching card in view behind the panel.
-  document.querySelector(`[data-open-dialog="${next.id}"]`)?.closest('.tile')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  document.querySelector(`[data-open-dialog="${next.id}"]`)?.closest('.tile, .card')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 });
 
 // ---------- Netflix hover preview ----------
@@ -132,6 +136,7 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
 
 // ---------- Demo form ----------
 const demoDialog = document.getElementById('demo-dialog') as HTMLDialogElement | null;
+let demoSource = '';
 
 /** Any element with data-demo opens the demo form; its value pre-ticks an interest. */
 document.addEventListener('click', (e) => {
@@ -146,6 +151,8 @@ document.addEventListener('click', (e) => {
   });
   form.querySelector<HTMLElement>('[data-sent]')?.setAttribute('hidden', '');
   (form.elements.namedItem('note') as HTMLInputElement).value = trigger.dataset.demoNote ?? '';
+  demoSource = sourceOf(trigger);
+  track('book_demo_open', { source: demoSource });
   // Close any other open dialog (e.g. a module's details) first.
   document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d !== demoDialog && d.close());
   openDialog(demoDialog);
@@ -177,7 +184,10 @@ document.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form
       'Interested in': data.getAll('interest').join(', '),
       About: String(data.get('note') ?? ''),
     });
-    openWhatsApp(WHATSAPP, message);
+    // The pop-up form reports the button that opened it; the Contact page form reports itself.
+    const source = form.closest('#demo-dialog') ? demoSource || sourceOf(form) : sourceOf(form);
+    openWhatsApp(WHATSAPP, withRef(message, source));
+    track('demo_form_sent', { source });
     form.querySelector<HTMLElement>('[data-sent]')?.removeAttribute('hidden');
   });
   form.addEventListener('input', (e) => {
@@ -191,7 +201,21 @@ document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-whatsapp-message]');
   if (!el) return;
   e.preventDefault();
-  openWhatsApp(WHATSAPP, el.dataset.whatsappMessage!);
+  const source = sourceOf(el);
+  openWhatsApp(WHATSAPP, withRef(el.dataset.whatsappMessage!, source));
+  track('whatsapp_click', { source });
+});
+
+// Plain WhatsApp links: add where they were tapped just before they open.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="https://wa.me/"]');
+  if (!a) return;
+  const source = sourceOf(a);
+  const url = new URL(a.href);
+  const text = url.searchParams.get('text') ?? "Hi Incendia! I'd like to know more.";
+  url.searchParams.set('text', withRef(text.replace(/\n\nRef: .*$/s, ''), source));
+  a.href = url.href;
+  track('whatsapp_click', { source });
 });
 
 // ---------- Rails ----------

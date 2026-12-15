@@ -10,7 +10,7 @@ interface Props {
 const { eyebrow, title, lead, crumb } = Astro.props;
 ---
 
-<section class="page-hero">
+<section class="page-hero" data-src="top">
   <div class="wrap">
     {crumb && (
       <p class="crumbs"><a href="/">Home</a><Icon name="chevron-right" size={14} /><span>{crumb}</span></p>

@@ -19,9 +19,9 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0
   <section class="section section--grey" id="values">
     <div class="wrap">
       <div class="section-head reveal"><p class="eyebrow">What we believe</p><h2 class="h2">Our values.</h2></div>
-      <div class="grid grid--2">
+      <div class="features features--2">
         {values.map((v) => (
-          <article class="card reveal"><h3>{v.title}</h3><p>{v.text}</p></article>
+          <div class="feature reveal"><h3>{v.title}</h3><p>{v.text}</p></div>
         ))}
       </div>
     </div>
@@ -32,12 +32,14 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0
       <div class="section-head reveal"><p class="eyebrow">The team</p><h2 class="h2">The mentors.</h2></div>
       <div class="grid grid--3">
         {team.map((t) => (
-          <article class="card reveal">
+          <div class="person reveal">
             <div class="avatar" aria-hidden="true">{initials(t.name)}</div>
-            <h3>{t.name}</h3>
-            <p style="color:var(--brand);font-weight:600;font-size:15px">{t.role}</p>
-            <p>{t.bio}</p>
-          </article>
+            <div>
+              <h3>{t.name}</h3>
+              <p class="person__role">{t.role}</p>
+              <p>{t.bio}</p>
+            </div>
+          </div>
         ))}
       </div>
       <p style="margin-top:28px">Want to teach with us? <a class="link" href="/careers">See open roles →</a></p>

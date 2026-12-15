@@ -1,0 +1,35 @@
+---
+// A fee plan. The whole card opens the plan's details panel (PlanPeeks);
+// the button inside still acts directly for people who already know.
+import Icon from './Icon.astro';
+import { plans } from '../data/site';
+
+type Plan = (typeof plans)[number];
+interface Props {
+  plan: Plan;
+  /** 'enquire' messages us on WhatsApp; 'demo' opens the demo form. */
+  action?: 'enquire' | 'demo';
+}
+const { plan: p, action = 'demo' } = Astro.props;
+const featured = 'featured' in p && p.featured;
+---
+
+<article class={`card card--link plan reveal${featured ? ' plan--featured' : ''}`}>
+  {featured && <span class="badge">Best value</span>}
+  <p class="eyebrow" style="font-size:12.5px">{p.for}</p>
+  <h3><button class="card__stretch" type="button" data-open-dialog={`plan-${p.id}`} aria-haspopup="dialog">{p.name}</button></h3>
+  <p class="plan__price">{p.price}</p>
+  <p class="plan__per">for {p.duration}</p>
+  <p class="plan__approx">{p.approx}</p>
+  <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+  <span class="card__more">What’s included <Icon name="arrow-right" size={18} /></span>
+  {action === 'enquire' ? (
+    <button class={`btn ${featured ? 'btn--primary' : 'btn--dark'} card__action`} type="button"
+      data-whatsapp-message={`Hi Incendia! I'd like to enquire about the ${p.name} plan (${p.price} for ${p.duration}).`}>
+      <Icon name="message-circle" size={18} /> Enquire
+    </button>
+  ) : (
+    <button class={`btn ${featured ? 'btn--primary' : 'btn--dark'} card__action`} type="button"
+      data-demo={p.interest} data-demo-note={`Plan: ${p.name}`}>Book a free demo</button>
+  )}
+</article>

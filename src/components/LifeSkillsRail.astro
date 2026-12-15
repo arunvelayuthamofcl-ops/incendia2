@@ -69,7 +69,7 @@ const {
 </div>
 
 {lifeSkills.map((m, i) => (
-  <dialog class="module-dialog" id={`module-${m.id}`} aria-labelledby={`module-${m.id}-title`} data-module-index={i}>
+  <dialog class="peek module-dialog" data-group="modules" id={`module-${m.id}`} aria-labelledby={`module-${m.id}-title`} data-module-index={i}>
     <div class="peek-bar">
       <span class="peek-bar__count">Module {i + 1} of {lifeSkills.length}</span>
       <div class="peek-bar__nav">

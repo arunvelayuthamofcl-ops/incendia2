@@ -232,3 +232,80 @@ test('programme sub-menu: links jump to sections and light up; Book opens the fo
     await expect(page.locator('#demo-dialog input[value="Academics"]')).toBeChecked();
   }
 });
+
+test('fee cards open a details panel; the Enquire button still messages directly', async ({ page, isMobile }) => {
+  await stubWhatsApp(page);
+  await page.goto('/admissions#fees');
+  // Click the card itself (its price), not a button.
+  await page.locator('.plan:has([data-open-dialog="plan-board-prep"])').click({ position: { x: 40, y: 150 } });
+  const panel = page.locator('#plan-board-prep');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('About ₹6,000 a month');
+  await expect(panel).toContainText('How joining works');
+  if (!isMobile) await expect(panel).toHaveClass(/is-side/);
+  await panel.getByRole('button', { name: 'Next plan' }).click();
+  await expect(page.locator('#plan-ib')).toBeVisible();
+  await page.locator('#plan-ib').getByRole('button', { name: 'Ask on WhatsApp' }).click();
+  const msg = decode((await opened(page))[0]);
+  expect(msg).toContain('IB Support plan');
+  expect(msg).toContain('Ref: admissions · plan-ib');
+
+  // Book from the panel pre-fills the plan in the demo form.
+  await page.keyboard.press('Escape');
+  await page.locator('.plan:has([data-open-dialog="plan-board-prep"])').click({ position: { x: 40, y: 150 } });
+  await page.locator('#plan-board-prep').getByRole('button', { name: 'Book a free demo' }).click();
+  await expect(page.locator('#demo-dialog')).toBeVisible();
+  await expect(page.locator('#demo-dialog input[name="note"]')).toHaveValue('Plan: Board Prep');
+
+  // The button on the card acts directly, without opening the panel.
+  await page.keyboard.press('Escape');
+  await page.locator('.plan').filter({ hasText: 'Full Pathway' }).getByRole('button', { name: 'Enquire' }).click();
+  await expect(page.locator('#plan-full')).toBeHidden();
+  expect(decode((await opened(page))[1])).toContain('Ref: admissions · fees');
+});
+
+test('every fee card on Academics and Life Skills opens its panel', async ({ page }) => {
+  for (const [path, id] of [['/academics', 'board-prep'], ['/academics', 'ib'], ['/life-skills', 'life-skills']]) {
+    await page.goto(`${path}#fee`);
+    await page.locator(`[data-open-dialog="plan-${id}"]`).click();
+    await expect(page.locator(`#plan-${id}`)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  }
+});
+
+test('demo form message says which button it came from', async ({ page }) => {
+  await stubWhatsApp(page);
+  await page.goto('/academics');
+  await page.locator('#boards').getByRole('button', { name: 'IB' }).first().click();
+  const form = page.locator('#demo-dialog form');
+  await form.getByLabel('Student’s name').fill('Ravi');
+  await form.getByLabel('Grade').selectOption('Grade 11');
+  await form.getByRole('button', { name: /WhatsApp/ }).click();
+  expect(decode((await opened(page))[0])).toContain('Ref: academics · boards');
+});
+
+test('bottom bar on tablets matches the page', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 820, height: 1100 } });
+  await page.goto('/life-skills');
+  const bar = page.locator('.action-bar');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Book a free demo' }).click();
+  await expect(page.locator('#demo-dialog input[value="Life Skills"]')).toBeChecked();
+  expect(decodeURIComponent(await bar.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') ?? '')).toContain('about Life Skills');
+  await page.close();
+});
+
+test('information that isn’t clickable isn’t drawn as a box', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.locator('#values .card, #team .card')).toHaveCount(0);
+  await page.goto('/life-skills');
+  await expect(page.locator('#sessions .card')).toHaveCount(0);
+  // And every box that is left on these pages does something.
+  for (const path of ['/academics', '/life-skills', '/career-guidance', '/admissions', '/about']) {
+    await page.goto(path);
+    const dead = await page.locator('main .card:not(.card--link)').evaluateAll((els) =>
+      els.filter((el) => !el.closest('form') && !el.querySelector('form')).length);
+    expect(dead, path).toBe(0);
+  }
+});
