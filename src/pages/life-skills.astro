@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import SubNav from '../components/SubNav.astro';
 import Icon from '../components/Icon.astro';
 import LifeSkillsRail from '../components/LifeSkillsRail.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -13,10 +14,25 @@ const plan = plans.find((p) => p.id === 'life-skills')!;
     <button class="btn btn--primary btn--lg" type="button" data-demo="Life Skills">Book a free demo class</button>
     <a class="btn btn--ghost-dark btn--lg" href="#fee">See the fee</a>
   </PageHero>
+  <SubNav name="Life Skills" interest="Life Skills" links={[{ label: 'Modules', href: '#modules' }, { label: 'How sessions work', href: '#sessions' }, { label: 'Fee', href: '#fee' }]} />
 
-  <section class="section section--dark">
+  <section class="section section--dark" id="modules">
     <div class="wrap">
       <LifeSkillsRail layout="grid" title="All 12 modules" subtitle="Tap a module to see what’s covered." />
+    </div>
+  </section>
+
+  <section class="section section--grey" id="sessions">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How sessions work</p>
+        <h2 class="h2">Learned by doing, not by listening.</h2>
+      </div>
+      <div class="grid grid--3">
+        <article class="card reveal"><div class="card__icon tint-green"><Icon name="hand" size={24} /></div><h3>Hands-on activities</h3><p>Role-plays, budgets, debates and real scenarios. Every session has students doing, not just hearing.</p></article>
+        <article class="card reveal"><div class="card__icon tint-green"><Icon name="users" size={24} /></div><h3>Small weekend groups</h3><p>Weekend batches that don’t clash with school, in groups small enough for everyone to take part.</p></article>
+        <article class="card reveal"><div class="card__icon tint-green"><Icon name="rocket" size={24} /></div><h3>Real-world projects</h3><p>Students apply each module to something real, so the skill sticks long after the session.</p></article>
+      </div>
     </div>
   </section>
 

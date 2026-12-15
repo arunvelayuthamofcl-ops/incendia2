@@ -1,0 +1,21 @@
+---
+// Apple-style sticky sub-menu for a programme page: the programme name,
+// links to its sections (the one you're reading is highlighted) and a
+// Book button that is always in reach. Behaviour: scripts/site.ts.
+interface Props {
+  name: string;
+  links: { label: string; href: string }[];
+  interest: string;
+}
+const { name, links, interest } = Astro.props;
+---
+
+<nav class="subnav" aria-label={`${name} sections`} data-subnav>
+  <div class="wrap subnav__inner">
+    <a class="subnav__name" href="#main">{name}</a>
+    <div class="subnav__links">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+    <button class="btn btn--primary btn--sm subnav__book" type="button" data-demo={interest}>Book a demo</button>
+  </div>
+</nav>

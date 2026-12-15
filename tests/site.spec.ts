@@ -166,3 +166,69 @@ test('home: the programme cards peek above the fold on a laptop screen', async (
   expect(top).toBeLessThan(620 - 30);
   await expect(page.locator('.hero').getByRole('button', { name: 'Book a free demo class' })).toBeInViewport();
 });
+
+// ---------- Effects ----------
+
+test('Netflix preview: resting on a module grows it and its Book button pre-fills the module', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover only exists with a mouse');
+  await page.goto('/');
+  const tile = page.locator('[data-tile]').nth(1);
+  await tile.scrollIntoViewIfNeeded();
+  await tile.hover();
+  await expect(tile).toHaveClass(/is-peek/);
+  await expect(page.locator('[data-tile]').nth(2)).toHaveClass(/is-after/); // neighbour steps aside
+  await tile.locator('.poster__book').click();
+  await expect(page.locator('#demo-dialog')).toBeVisible();
+  await expect(page.locator('#demo-dialog input[name="note"]')).toHaveValue('Life-skills module: Digital Citizenship');
+});
+
+test('Notion side peek: module opens beside the cards, steps through modules, Escape closes', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones use a bottom sheet');
+  await page.goto('/life-skills');
+  await page.getByRole('button', { name: 'Financial Literacy' }).click();
+  const peek = page.locator('#module-money');
+  await expect(peek).toBeVisible();
+  await expect(peek).toHaveClass(/is-side/);
+  // Non-modal: the cards behind stay usable.
+  await page.getByRole('button', { name: 'Public Speaking' }).click();
+  await expect(page.locator('#module-speaking')).toBeVisible();
+  await expect(peek).toBeHidden();
+  await page.locator('#module-speaking').getByRole('button', { name: 'Next module' }).click();
+  await expect(page.locator('#module-study')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+test('module details open as a sheet on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone behaviour');
+  await page.goto('/life-skills');
+  await page.getByRole('button', { name: 'Financial Literacy' }).click();
+  await expect(page.locator('#module-money')).toBeVisible();
+  await expect(page.locator('#module-money')).not.toHaveClass(/is-side/);
+});
+
+test('class story: scrolling moves through the four steps and back', async ({ page }) => {
+  await page.goto('/');
+  const story = page.locator('[data-story]');
+  for (const step of ['1', '2', '3', '4']) {
+    await page.locator(`[data-story-step="${step}"]`).evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.4));
+    await expect(story).toHaveAttribute('data-step', step);
+  }
+  await page.locator('[data-story-step="1"]').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - innerHeight * 0.4));
+  await expect(story).toHaveAttribute('data-step', '1');
+  await page.locator('[data-story-step="4"]').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Watch a class like this, free' }).click();
+  await expect(page.locator('#demo-dialog')).toBeVisible();
+});
+
+test('programme sub-menu: links jump to sections and light up; Book opens the form', async ({ page, isMobile }) => {
+  await page.goto('/academics');
+  const nav = page.locator('[data-subnav]');
+  await nav.getByRole('link', { name: 'Fees' }).click();
+  await expect(nav.getByRole('link', { name: 'Fees' })).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('#fees')).toBeInViewport();
+  if (!isMobile) {
+    await nav.getByRole('button', { name: 'Book a demo' }).click();
+    await expect(page.locator('#demo-dialog input[value="Academics"]')).toBeChecked();
+  }
+});

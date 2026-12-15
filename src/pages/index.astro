@@ -7,7 +7,8 @@ import Chooser from '../components/Chooser.astro';
 import WeekTable from '../components/WeekTable.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { site, method, demoExamples, careerTopics } from '../data/site';
+import ClassStory from '../components/ClassStory.astro';
+import { site, careerTopics } from '../data/site';
 
 const tickets = [
   { kicker: 'Academics · Physics', title: 'Watch light bend', text: 'See refraction happen, then learn the law.', icon: 'flask-conical', tint: 'blue', href: '/academics' },
@@ -74,25 +75,7 @@ const tickets = [
         <h2 class="h2">See it first. The formula comes after.</h2>
         <p class="lead">Students remember what they watch happen. So every new concept starts with a demonstration.</p>
       </div>
-      <ol class="steps reveal" role="list">
-        {method.map((m, i) => (
-          <li class="step">
-            <span class="step__n">0{i + 1}</span>
-            <h3>{m.step}</h3>
-            <p>{m.text}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="grid grid--3" style="margin-top:56px">
-        {demoExamples.map((d) => (
-          <article class="card reveal">
-            <div class="card__icon"><Icon name={d.icon} size={24} /></div>
-            <p class="eyebrow" style="font-size:12.5px">{d.subject}</p>
-            <h3>{d.title}</h3>
-            <p>{d.text}</p>
-          </article>
-        ))}
-      </div>
+      <ClassStory />
     </div>
   </section>
 
