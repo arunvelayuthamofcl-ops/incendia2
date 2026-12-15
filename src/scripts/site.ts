@@ -37,12 +37,12 @@ document.addEventListener('click', (e) => {
   if (!trigger || !demoDialog) return;
   e.preventDefault();
   const form = demoDialog.querySelector<HTMLFormElement>('form')!;
+  // Start fresh each time, ticking only the programme the button was for.
   const interest = trigger.dataset.demo;
-  if (interest) {
-    form.querySelectorAll<HTMLInputElement>('input[name="interest"]').forEach((c) => {
-      if (c.value === interest) c.checked = true;
-    });
-  }
+  form.querySelectorAll<HTMLInputElement>('input[name="interest"]').forEach((c) => {
+    c.checked = !!interest && c.value === interest;
+  });
+  form.querySelector<HTMLElement>('[data-sent]')?.setAttribute('hidden', '');
   (form.elements.namedItem('note') as HTMLInputElement).value = trigger.dataset.demoNote ?? '';
   // Close any other open dialog (e.g. a module's details) first.
   document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d !== demoDialog && d.close());
@@ -76,6 +76,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form
       About: String(data.get('note') ?? ''),
     });
     openWhatsApp(WHATSAPP, message);
+    form.querySelector<HTMLElement>('[data-sent]')?.removeAttribute('hidden');
   });
   form.addEventListener('input', (e) => {
     const name = (e.target as HTMLInputElement).name;

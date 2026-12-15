@@ -124,3 +124,45 @@ test('mobile menu opens and closes', async ({ page, isMobile }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#menu')).not.toHaveAttribute('data-open', 'true');
 });
+
+test('every "Book a free demo" button opens the demo form', async ({ page }) => {
+  for (const path of ['/', '/academics', '/life-skills', '/career-guidance', '/admissions', '/about', '/faqs']) {
+    await page.goto(path);
+    const buttons = page.locator('button[data-demo]:visible');
+    const n = await buttons.count();
+    expect(n, path).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      await buttons.nth(i).click();
+      await expect(page.locator('#demo-dialog'), `${path} button ${i}`).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#demo-dialog')).toBeHidden();
+    }
+  }
+});
+
+test('demo form starts fresh each time and confirms after sending', async ({ page }) => {
+  await stubWhatsApp(page);
+  await page.goto('/');
+  await page.locator('button[data-demo="Career Guidance"]').first().click();
+  const dlg = page.locator('#demo-dialog');
+  await expect(dlg.getByRole('checkbox', { name: 'Career Guidance' })).toBeChecked();
+  await page.keyboard.press('Escape');
+
+  await page.locator('.cta-band button[data-demo]').click();
+  await expect(dlg.getByRole('checkbox', { name: 'Career Guidance' })).not.toBeChecked();
+
+  await expect(dlg.getByRole('status')).toBeHidden();
+  await dlg.getByLabel('Student’s name').fill('Asha');
+  await dlg.getByLabel('Grade').selectOption('Grade 9');
+  await dlg.getByRole('button', { name: /WhatsApp/ }).click();
+  await expect(dlg.getByRole('status')).toContainText('Press Send');
+});
+
+test('home: the programme cards peek above the fold on a laptop screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop layout only');
+  await page.setViewportSize({ width: 1260, height: 620 });
+  await page.goto('/');
+  const top = await page.locator('.programme').first().evaluate((e) => e.getBoundingClientRect().top);
+  expect(top).toBeLessThan(620 - 30);
+  await expect(page.locator('.hero').getByRole('button', { name: 'Book a free demo class' })).toBeInViewport();
+});
