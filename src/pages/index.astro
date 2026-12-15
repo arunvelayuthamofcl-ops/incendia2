@@ -17,7 +17,7 @@ const tickets = [
 ---
 
 <Base>
-  <section class="hero">
+  <section class="hero hero--lift">
     <div class="wrap hero__grid">
       <div>
         <p class="hero__meta">
@@ -55,14 +55,15 @@ const tickets = [
     </div>
   </section>
 
-  <section class="section" id="programmes">
+  <!-- The programme cards rise into the hero, so the first screen always
+       shows a cut-off card: a clear sign there is more below the fold. -->
+  <section class="lift" id="programmes" aria-labelledby="programmes-title">
     <div class="wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">What we do</p>
-        <h2 class="h2">Three programmes. One goal: a confident student.</h2>
-        <p class="lead">Join one, or combine them. Every card opens the full details.</p>
-      </div>
+      <h2 class="sr-only" id="programmes-title">What we do</h2>
       <ProgrammeCards />
+      <p class="lift__note">
+        Join one, or combine them. Not sure which? <a class="link" href="#find">Find the right programme →</a>
+      </p>
     </div>
   </section>
 

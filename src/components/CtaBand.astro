@@ -20,7 +20,7 @@ const {
     <h2 class="h2">{title}</h2>
     <p class="lead">{lead}</p>
     <div class="btn-row">
-      <button class="btn btn--primary btn--lg" type="button" data-demo={interest}>Book a free demo class</button>
+      <button class="btn btn--primary btn--lg" type="button" data-demo={interest ?? ''}>Book a free demo class</button>
       <a class="btn btn--ghost-dark btn--lg" href={whatsappUrl(site.whatsapp, "Hi Incendia! I'd like to know more.")} target="_blank" rel="noopener">
         <Icon name="message-circle" /> Chat on WhatsApp
       </a>

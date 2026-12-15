@@ -41,6 +41,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
 body {
   margin: 0;
@@ -123,7 +124,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- Header ---------- */
 .header {
   position: sticky; top: 0; z-index: 50; height: var(--header-h);
-  background: rgb(255 255 255 / 0.78);
+  background: rgb(255 255 255 / 0.9);
   backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgb(0 0 0 / 0.07);
 }
@@ -183,6 +184,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 .trust li { display: inline-flex; align-items: center; gap: 7px; }
 .trust .icon { color: #4ade80; }
 @media (max-width: 960px) { .hero__grid { grid-template-columns: 1fr; } }
+
+/* Home: programme cards overlap the bottom of the hero. */
+.hero--lift { padding-bottom: calc(clamp(28px, 4.5vh, 56px) + var(--lift)); }
+/* On narrow screens the example sessions repeat the programme cards right below; skip them. */
+@media (max-width: 960px) { .hero--lift .tickets { display: none; } }
+.lift { position: relative; z-index: 2; margin-top: calc(var(--lift) * -1); padding-bottom: clamp(56px, 8vw, 104px); }
+.lift .card { box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45); }
+.lift__note { margin-top: 28px; text-align: center; color: var(--muted); font-size: 16px; }
+:root { --lift: 120px; }
+@media (max-width: 960px) { :root { --lift: 72px; } }
 
 /* Hero "session tickets" */
 .tickets { display: grid; gap: 14px; }
@@ -325,6 +336,8 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 .input[aria-invalid='true'], .select[aria-invalid='true'] { border-color: #dc2626; }
 .form-note { font-size: 13.5px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
 .form-note .icon { flex: none; margin-top: 2px; color: var(--whatsapp); }
+.form-sent:not([hidden]) { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: rgb(22 163 74 / 0.08); color: #14532d; font-size: 14.5px; }
+.form-sent .icon { flex: none; margin-top: 2px; color: var(--whatsapp); }
 
 /* ---------- Chooser ---------- */
 .chooser { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
