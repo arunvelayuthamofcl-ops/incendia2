@@ -1,6 +1,10 @@
 ---
-// Netflix-style row of life-skills modules. Every card opens a "More info"
-// panel; the panels are plain HTML, so search engines can read them too.
+// Netflix-style row of life-skills modules.
+// - Mouse: rest on a card and it grows into a preview (3 topics + Book).
+// - Click or tap: the module's details open. On desktop they slide in from
+//   the right (Notion "side peek") so the cards stay in view; on phones
+//   they open as a bottom sheet. Panels are plain HTML, so search engines
+//   can read them too. Behaviour lives in scripts/site.ts.
 import { lifeSkills } from '../data/site';
 import Icon from './Icon.astro';
 
@@ -11,7 +15,7 @@ interface Props {
 }
 const {
   title = '12 life skills school doesn’t teach',
-  subtitle = 'Tap any module to see what’s covered.',
+  subtitle,
   layout = 'rail',
 } = Astro.props;
 ---
@@ -20,7 +24,14 @@ const {
   <div class="rail-head">
     <div>
       <h2 class="h3" style="font-size:clamp(24px,2.6vw,32px)">{title}</h2>
-      <p style="color:var(--on-dark-muted);margin-top:6px">{subtitle}</p>
+      <p class="rail-sub">
+        {subtitle ?? (
+          <>
+            <span class="only-touch">Tap any module to see what’s covered.</span>
+            <span class="only-mouse">Point at a module for a preview. Click for the full details.</span>
+          </>
+        )}
+      </p>
     </div>
     {layout === 'rail' && (
       <div class="rail-controls">
@@ -29,27 +40,48 @@ const {
       </div>
     )}
   </div>
-  <ul class={layout === 'rail' ? 'rail' : 'grid grid--4'} role="list">
+  <ul class={layout === 'rail' ? 'rail' : 'tile-grid'} role="list">
     {lifeSkills.map((m) => (
-      <li style={layout === 'grid' ? 'display:grid' : undefined}>
-        <button class={`poster c-${m.color}`} type="button" data-open-dialog={`module-${m.id}`} aria-haspopup="dialog" style={layout === 'grid' ? 'width:100%' : 'width:100%;height:100%'}>
+      <li class="tile" data-tile>
+        <article class={`poster c-${m.color}`}>
           <span class="poster__tag">{m.tag}</span>
           <Icon name={m.icon} size={52} class="poster__icon" strokeWidth={1.6} />
-          <span class="poster__title">{m.title}</span>
-          <span class="poster__cta">More info <Icon name="arrow-right" size={16} /></span>
-        </button>
+          <h3 class="poster__title">
+            <button class="poster__open" type="button" data-open-dialog={`module-${m.id}`} aria-haspopup="dialog">{m.title}</button>
+          </h3>
+          <span class="poster__cta" aria-hidden="true">More info <Icon name="arrow-right" size={16} /></span>
+          <!-- Hover preview (mouse only). Keyboard and screen-reader users get the same in the panel. -->
+          <div class="poster__preview" aria-hidden="true">
+            <div>
+              <ul class="poster__topics">
+                {m.topics.slice(0, 3).map((t) => <li>{t}</li>)}
+              </ul>
+              <div class="poster__actions">
+                <button class="poster__book" type="button" tabindex="-1" data-demo="Life Skills" data-demo-note={`Life-skills module: ${m.title}`}>Book a free demo</button>
+                <span class="poster__more">Details <Icon name="arrow-right" size={15} /></span>
+              </div>
+            </div>
+          </div>
+        </article>
       </li>
     ))}
   </ul>
 </div>
 
-{lifeSkills.map((m) => (
-  <dialog class="module-dialog" id={`module-${m.id}`} aria-labelledby={`module-${m.id}-title`}>
-    <button class="dialog__close" type="button" aria-label="Close" data-close><Icon name="x" /></button>
+{lifeSkills.map((m, i) => (
+  <dialog class="module-dialog" id={`module-${m.id}`} aria-labelledby={`module-${m.id}-title`} data-module-index={i}>
+    <div class="peek-bar">
+      <span class="peek-bar__count">Module {i + 1} of {lifeSkills.length}</span>
+      <div class="peek-bar__nav">
+        <button class="peek-btn" type="button" aria-label="Previous module" data-peek="prev"><Icon name="chevron-up" size={18} /></button>
+        <button class="peek-btn" type="button" aria-label="Next module" data-peek="next"><Icon name="chevron-down" size={18} /></button>
+        <button class="peek-btn" type="button" aria-label="Close" data-close><Icon name="x" size={18} /></button>
+      </div>
+    </div>
     <div class={`dialog__hero c-${m.color}`}>
       <Icon name={m.icon} size={48} strokeWidth={1.6} />
-      <p style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85">Life skills · {m.tag}</p>
-      <h2 id={`module-${m.id}-title`} class="h2" style="font-size:36px;margin-top:6px">{m.title}</h2>
+      <p class="dialog__kicker">Life skills · {m.tag}</p>
+      <h2 id={`module-${m.id}-title`} class="h2 dialog__title" tabindex="-1">{m.title}</h2>
     </div>
     <div class="dialog__body">
       <h3 style="font-size:15px;font-weight:700;margin-bottom:12px">What your child will learn</h3>
@@ -57,7 +89,7 @@ const {
         {m.topics.map((t) => <li><Icon name="check" size={18} />{t}</li>)}
       </ul>
       <p class="muted" style="margin-top:20px;font-size:15.5px">
-        Taught through hands-on activities and real-life scenarios in small weekend groups — part of the
+        Taught through hands-on activities and real-life scenarios in small weekend groups. Part of the
         Life Skills programme (₹9,500 for 6 weeks) and the Full Pathway.
       </p>
       <div class="btn-row" style="margin-top:26px">

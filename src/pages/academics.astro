@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import SubNav from '../components/SubNav.astro';
 import Icon from '../components/Icon.astro';
 import WeekTable from '../components/WeekTable.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { boardDetails, method, demoExamples, plans } from '../data/site';
+import ClassStory from '../components/ClassStory.astro';
+import { boardDetails, demoExamples, plans } from '../data/site';
 const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
 ---
 
@@ -13,8 +15,9 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
     <button class="btn btn--primary btn--lg" type="button" data-demo="Academics">Book a free demo class</button>
     <a class="btn btn--ghost-dark btn--lg" href="#fees">See fees</a>
   </PageHero>
+  <SubNav name="Academics" interest="Academics" links={[{ label: 'Boards', href: '#boards' }, { label: 'How a class works', href: '#how' }, { label: 'Schedule', href: '#week' }, { label: 'Fees', href: '#fees' }]} />
 
-  <section class="section">
+  <section class="section" id="boards">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Boards we teach</p>
@@ -34,18 +37,15 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
     </div>
   </section>
 
-  <section class="section section--grey">
+  <section class="section section--grey" id="how">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">How a class works</p>
         <h2 class="h2">See it. Understand it. Practise it. Apply it.</h2>
       </div>
-      <ol class="steps reveal" role="list">
-        {method.map((m, i) => (
-          <li class="step"><span class="step__n">0{i + 1}</span><h3>{m.step}</h3><p>{m.text}</p></li>
-        ))}
-      </ol>
-      <div class="grid grid--3" style="margin-top:56px">
+      <ClassStory />
+      <h3 class="h3 reveal" style="margin-top:72px;font-size:clamp(22px,2.4vw,28px)">The same approach in every subject</h3>
+      <div class="grid grid--3" style="margin-top:24px">
         {demoExamples.map((d) => (
           <article class="card reveal">
             <div class="card__icon"><Icon name={d.icon} size={24} /></div>

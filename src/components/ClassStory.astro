@@ -1,0 +1,96 @@
+---
+// Apple-style scroll story: one real lesson, told in four steps.
+// The illustration stays pinned while the steps scroll past; each step
+// changes what the illustration shows. Without JavaScript, or with
+// reduced motion, it reads as a normal list and the illustration shows
+// the whole lesson at once. Behaviour: scripts/site.ts ("Class story").
+//
+// The example (refraction) is illustrative: swap in a lesson you teach.
+import Icon from './Icon.astro';
+
+const steps = [
+  {
+    kicker: 'See it',
+    title: 'A pencil in water looks broken.',
+    text: 'Every new idea starts with something students can watch happen. Here: a pencil in a glass of water, before anyone opens the textbook.',
+  },
+  {
+    kicker: 'Understand it',
+    title: 'Light bends when it slows down.',
+    text: 'Then we ask why. Light travels slower in water, so it bends at the surface, and your eyes are fooled. Now the formula makes sense.',
+  },
+  {
+    kicker: 'Practise it',
+    title: 'Board-style questions, every week.',
+    text: 'Understanding is locked in with exam-style problems, assignments and a weekly test, so nothing is left to the last month.',
+  },
+  {
+    kicker: 'Apply it',
+    title: 'They explain it back, in their own words.',
+    text: 'Finally, students use the idea somewhere new. When they can explain it to someone else, they’ve really learned it.',
+  },
+];
+---
+
+<div class="story" data-story data-step="1">
+  <div class="story__stage-wrap">
+    <div class="story__stage" aria-hidden="true">
+      <div class="story__progress"><span></span></div>
+      <svg class="story__svg" viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="story-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#60a5fa" stop-opacity=".45" />
+            <stop offset="1" stop-color="#2563eb" stop-opacity=".55" />
+          </linearGradient>
+        </defs>
+        <!-- glass + water -->
+        <path class="s-water" d="M121 196 H279 L268 338 Q266 350 254 350 H146 Q134 350 132 338 Z" fill="url(#story-water)" />
+        <path class="s-glass" d="M112 92 L132 338 Q134 350 146 350 H254 Q266 350 268 338 L288 92" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="121" y1="196" x2="279" y2="196" stroke="rgba(255,255,255,.55)" stroke-width="2" />
+        <!-- the "broken" pencil -->
+        <g class="s-pencil">
+          <line x1="150" y1="58" x2="206" y2="196" stroke="#fb923c" stroke-width="12" stroke-linecap="round" />
+          <line x1="150" y1="58" x2="158" y2="78" stroke="#fde68a" stroke-width="12" stroke-linecap="round" />
+          <line x1="228" y1="196" x2="252" y2="318" stroke="#fb923c" stroke-width="12" stroke-linecap="round" opacity=".85" />
+        </g>
+        <circle class="s-spot" cx="217" cy="196" r="28" fill="none" stroke="#fff" stroke-width="2.5" />
+        <!-- step 2: rays, normal, labels -->
+        <g class="s-why">
+          <line class="s-normal" x1="206" y1="130" x2="206" y2="290" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-dasharray="6 6" />
+          <path class="s-ray" d="M70 80 L206 196 L262 336" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+          <path d="M206 160 A36 36 0 0 0 178 172" fill="none" stroke="#fde047" stroke-width="2" />
+          <path d="M206 232 A36 36 0 0 0 218 230" fill="none" stroke="#fde047" stroke-width="2" />
+          <text x="232" y="160" class="s-label">Air</text>
+          <text x="146" y="306" class="s-label">Water</text>
+          <text x="196" y="222" text-anchor="end" class="s-label s-label--sm">bends here →</text>
+        </g>
+      </svg>
+      <div class="story__card story__card--sheet">
+        <p class="story__card-kicker"><Icon name="clipboard-list" size={14} /> Weekly test</p>
+        <p class="story__q">Light enters water at 40°. Does it bend towards or away from the normal?</p>
+        <p class="story__a"><Icon name="check" size={16} /> Towards. It slows down.</p>
+        <p class="story__score">Score <strong>18 / 20</strong></p>
+      </div>
+      <div class="story__card story__card--bubble">
+        <p>“So <strong>that’s</strong> why a swimming pool looks shallower than it really is!”</p>
+        <span>Student, Grade 10</span>
+      </div>
+      <p class="story__tag">Example lesson · Physics, Grade 10</p>
+    </div>
+  </div>
+
+  <ol class="story__steps" role="list">
+    {steps.map((s, i) => (
+      <li class="story__step" data-story-step={i + 1}>
+        <p class="story__n">0{i + 1} · {s.kicker}</p>
+        <h3 class="story__title">{s.title}</h3>
+        <p class="story__text">{s.text}</p>
+        {i === steps.length - 1 && (
+          <div class="btn-row" style="margin-top:28px">
+            <button class="btn btn--primary btn--lg" type="button" data-demo="Academics" data-demo-note="Saw the 'how a class works' lesson">Watch a class like this, free</button>
+          </div>
+        )}
+      </li>
+    ))}
+  </ol>
+</div>
