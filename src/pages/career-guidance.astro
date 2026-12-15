@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { careerTopics } from '../data/site';
+
+const stages = [
+  { grade: 'Grade 9', title: 'Discover', text: 'Interests, strengths and the full range of careers — before any choice is locked in.' },
+  { grade: 'Grade 10', title: 'Choose a stream', text: 'Science, Commerce or Humanities, and what each opens up later.' },
+  { grade: 'Grade 11', title: 'Plan the route', text: 'Shortlist courses and the entrance exams that lead to them, and start preparing on time.' },
+  { grade: 'Grade 12', title: 'Apply with confidence', text: 'Exam calendars, college options, applications and a first resume.' },
+];
+---
+
+<Base title="Career Guidance" description="Career guidance for Grades 9–12 in Bengaluru: choosing a stream after Grade 10, courses and entrance exams after Grade 12, and building a profile.">
+  <PageHero crumb="Career Guidance" eyebrow="Career Guidance · Grades 9–12" title="Choose a stream and a course with facts, not guesswork." lead="We help students — and their parents — understand the options: what each stream and course involves, which exams lead where, and when to start.">
+    <button class="btn btn--primary btn--lg" type="button" data-demo="Career Guidance">Book a guidance session</button>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What we cover</p>
+        <h2 class="h2">The big decisions, made clear.</h2>
+      </div>
+      <div class="grid grid--2">
+        {careerTopics.map((c) => (
+          <article class="card card--link reveal">
+            <div class="card__icon tint-violet"><Icon name={c.icon} size={24} /></div>
+            <h3><button class="card__stretch" type="button" data-demo="Career Guidance" data-demo-note={`Topic: ${c.title}`}>{c.title}</button></h3>
+            <p>{c.text}</p>
+            <span class="card__more">Ask about this <Icon name="arrow-right" size={18} /></span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Year by year</p>
+        <h2 class="h2">The right conversation at the right time.</h2>
+      </div>
+      <ol class="steps reveal" role="list">
+        {stages.map((s) => (
+          <li class="step"><span class="step__n">{s.grade}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand interest="Career Guidance" title="Not sure which path fits?" lead="Book a free session. Bring your questions — parents are welcome too." />
+</Base>

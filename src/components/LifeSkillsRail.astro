@@ -1,0 +1,69 @@
+---
+// Netflix-style row of life-skills modules. Every card opens a "More info"
+// panel; the panels are plain HTML, so search engines can read them too.
+import { lifeSkills } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  layout?: 'rail' | 'grid';
+}
+const {
+  title = '12 life skills school doesn’t teach',
+  subtitle = 'Tap any module to see what’s covered.',
+  layout = 'rail',
+} = Astro.props;
+---
+
+<div data-rail>
+  <div class="rail-head">
+    <div>
+      <h2 class="h3" style="font-size:clamp(24px,2.6vw,32px)">{title}</h2>
+      <p style="color:var(--on-dark-muted);margin-top:6px">{subtitle}</p>
+    </div>
+    {layout === 'rail' && (
+      <div class="rail-controls">
+        <button class="rail-btn" type="button" aria-label="Scroll left" data-rail-prev><Icon name="chevron-left" /></button>
+        <button class="rail-btn" type="button" aria-label="Scroll right" data-rail-next><Icon name="chevron-right" /></button>
+      </div>
+    )}
+  </div>
+  <ul class={layout === 'rail' ? 'rail' : 'grid grid--4'} role="list">
+    {lifeSkills.map((m) => (
+      <li style={layout === 'grid' ? 'display:grid' : undefined}>
+        <button class={`poster c-${m.color}`} type="button" data-open-dialog={`module-${m.id}`} aria-haspopup="dialog" style={layout === 'grid' ? 'width:100%' : 'width:100%;height:100%'}>
+          <span class="poster__tag">{m.tag}</span>
+          <Icon name={m.icon} size={52} class="poster__icon" strokeWidth={1.6} />
+          <span class="poster__title">{m.title}</span>
+          <span class="poster__cta">More info <Icon name="arrow-right" size={16} /></span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
+
+{lifeSkills.map((m) => (
+  <dialog class="module-dialog" id={`module-${m.id}`} aria-labelledby={`module-${m.id}-title`}>
+    <button class="dialog__close" type="button" aria-label="Close" data-close><Icon name="x" /></button>
+    <div class={`dialog__hero c-${m.color}`}>
+      <Icon name={m.icon} size={48} strokeWidth={1.6} />
+      <p style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85">Life skills · {m.tag}</p>
+      <h2 id={`module-${m.id}-title`} class="h2" style="font-size:36px;margin-top:6px">{m.title}</h2>
+    </div>
+    <div class="dialog__body">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:12px">What your child will learn</h3>
+      <ul class="checks">
+        {m.topics.map((t) => <li><Icon name="check" size={18} />{t}</li>)}
+      </ul>
+      <p class="muted" style="margin-top:20px;font-size:15.5px">
+        Taught through hands-on activities and real-life scenarios in small weekend groups — part of the
+        Life Skills programme (₹9,500 for 6 weeks) and the Full Pathway.
+      </p>
+      <div class="btn-row" style="margin-top:26px">
+        <button class="btn btn--primary" type="button" data-demo="Life Skills" data-demo-note={`Life-skills module: ${m.title}`}>Book a free demo</button>
+        <a class="btn btn--ghost" href="/life-skills">All 12 modules</a>
+      </div>
+    </div>
+  </dialog>
+))}

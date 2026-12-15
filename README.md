@@ -1,38 +1,46 @@
 # Incendia website
 
-The website for [Incendia](https://incendia.in): academic coaching (CBSE, ICSE, IB, State boards) and life skills for Grades 9–12 in Indiranagar, Bengaluru. Built with Flutter for the web.
+The website for [Incendia](https://incendia.in): demonstration-led tuition for Grades 9–12 (CBSE, ICSE, IB, State) in Indiranagar, Bengaluru, plus life skills and career guidance.
 
-## Run it locally
+It is a static site built with [Astro](https://astro.build). Every page is plain HTML, so it loads fast and search engines can read it.
 
-```sh
-flutter pub get
-flutter run -d chrome
+## Editing content
+
+Almost everything the site says lives in **`src/data/site.ts`**: phone number, fees, programmes, life-skills modules, FAQs, team and so on. Change it there, and every page updates.
+
+| What | Where |
+| --- | --- |
+| Text, fees, modules, FAQs, team | `src/data/site.ts` |
+| Pages | `src/pages/*.astro` |
+| Shared pieces (header, forms, cards) | `src/components/` |
+| Colours, spacing, typography | `src/styles/global.css` |
+| Favicon, social image, robots.txt | `public/` |
+| Redirects from old URLs, build settings | `netlify.toml` |
+
+## How enquiries work
+
+There is no backend. The demo-class form, the teacher application form and the "Enquire" buttons open WhatsApp with the answers already typed in, addressed to the number in `site.whatsapp`. The parent only has to press send.
+
+## Running it
+
+Requires Node 22.
+
+```bash
+npm install
+npm run dev       # local dev server at http://localhost:4321
+npm run build     # production build into dist/
+npm run preview   # serve the build
 ```
-
-Build for deployment with `flutter build web`; the output is in `build/web`.
-`web/_redirects` sends every path to `index.html`, so clean URLs like `/admissions` work.
-
-## Where things live
-
-| Path | What's in it |
-|---|---|
-| `lib/main.dart` | Routes (`/about`, `/admissions`, …) and page titles |
-| `lib/theme/app_theme.dart` | Colours, type scale and breakpoints |
-| `lib/components/ui.dart` | Shared building blocks: sections, buttons, cards, rails, FAQ toggles |
-| `lib/components/site_scaffold.dart` | Navbar, mobile menu, footer and WhatsApp button |
-| `lib/components/enquiry_form.dart` | Admission enquiry form and the "Book a free demo" sheet |
-| `lib/content/site_content.dart` | Life-skills modules, boards and FAQs used on several pages |
-| `lib/utils/whatsapp.dart` | Phone number, map link and WhatsApp helpers |
-| `lib/pages/` | One file per page |
-
-## Enquiries
-
-The admission and careers forms don't store anything. When submitted, they open
-WhatsApp to the number in `SiteInfo.whatsappNumber` (`lib/utils/whatsapp.dart`)
-with every answer filled in; the visitor just presses send.
 
 ## Tests
 
-```sh
-flutter test
+End-to-end tests (Playwright) cover the forms, the WhatsApp messages, the clickable cards, the programme chooser and the mobile menu.
+
+```bash
+npx playwright install chromium   # first time only
+npm run build && npm test
 ```
+
+## Deploying
+
+Netlify builds the site using `netlify.toml` (`npm run build`, publishing `dist`). Old Flutter-era URLs such as `/program` and `/fees` redirect permanently to their new pages.

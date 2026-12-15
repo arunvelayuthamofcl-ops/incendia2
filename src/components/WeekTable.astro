@@ -1,0 +1,20 @@
+---
+// Notion-style database view of a typical week.
+import { week } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<div class="db reveal">
+  <div class="db__title"><Icon name="calendar-check" size={20} /> A typical week at Incendia</div>
+  <div class="db__row db__row--head" aria-hidden="true">
+    <span>When</span><span>What</span><span>Details</span><span>Programme</span>
+  </div>
+  {week.map((r) => (
+    <div class="db__row">
+      <span class="db__when">{r.when}</span>
+      <span class="db__what">{r.what}</span>
+      <span class="db__detail">{r.detail}</span>
+      <span class={`pill tint-${r.color}`}>{r.tag}</span>
+    </div>
+  ))}
+</div>

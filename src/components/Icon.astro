@@ -1,0 +1,35 @@
+---
+// Inlines a Lucide icon (https://lucide.dev) at build time, so icons need
+// no network request and always render.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  strokeWidth?: number;
+}
+
+const { name, size = 20, class: className = '', strokeWidth = 2 } = Astro.props;
+const raw = readFileSync(
+  join(process.cwd(), 'node_modules/lucide-static/icons', `${name}.svg`),
+  'utf8',
+);
+const inner = raw.slice(raw.indexOf('>', raw.indexOf('<svg')) + 1, raw.lastIndexOf('</svg>'));
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={`icon ${className}`}
+  aria-hidden="true"
+  set:html={inner}
+/>

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import DemoForm from '../components/DemoForm.astro';
+import { site } from '../data/site';
+import { whatsappUrl } from '../scripts/whatsapp';
+---
+
+<Base title="Contact" description={`Contact Incendia in ${site.area}. Message us on WhatsApp, call ${site.phoneDisplay} or book a free demo class.`}>
+  <PageHero crumb="Contact" eyebrow="Contact" title="Talk to us." lead="The fastest way is WhatsApp. We usually reply the same day." />
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <h2 class="h2">Get in touch</h2>
+        <div class="contact-list">
+          <a class="contact-row" href={whatsappUrl(site.whatsapp, "Hi Incendia! I'd like to know more.")} target="_blank" rel="noopener">
+            <span class="contact-row__icon" style="color:#15803d"><Icon name="message-circle" /></span>
+            <span><small>WhatsApp</small><strong>{site.phoneDisplay}</strong></span>
+          </a>
+          <a class="contact-row" href={site.phoneHref}>
+            <span class="contact-row__icon"><Icon name="phone" /></span>
+            <span><small>Call</small><strong>{site.phoneDisplay}</strong></span>
+          </a>
+          <a class="contact-row" href={site.mapsUrl} target="_blank" rel="noopener">
+            <span class="contact-row__icon"><Icon name="map-pin" /></span>
+            <span><small>Visit</small><strong>{site.area}</strong></span>
+          </a>
+        </div>
+      </div>
+      <div class="card reveal" id="demo" style="scroll-margin-top:96px">
+        <h2 class="h3" style="font-size:24px">Book a free demo class</h2>
+        <p>Three quick questions. Your answers open in WhatsApp, ready to send.</p>
+        <DemoForm id="contact" />
+      </div>
+    </div>
+  </section>
+</Base>

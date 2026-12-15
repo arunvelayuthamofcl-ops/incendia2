@@ -1,0 +1,47 @@
+# Netlify reads this file and it overrides the build settings in the
+# Netlify dashboard, so every connected site builds the same way.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Old addresses from the previous site, so shared and indexed links keep working.
+[[redirects]]
+  from = "/academic"
+  to = "/academics"
+  status = 301
+[[redirects]]
+  from = "/program"
+  to = "/academics"
+  status = 301
+[[redirects]]
+  from = "/lifeskills"
+  to = "/life-skills"
+  status = 301
+[[redirects]]
+  from = "/schedule"
+  to = "/academics#week"
+  status = 301
+[[redirects]]
+  from = "/fees"
+  to = "/admissions#fees"
+  status = 301
+[[redirects]]
+  from = "/values"
+  to = "/about#values"
+  status = 301
+[[redirects]]
+  from = "/team"
+  to = "/about#team"
+  status = 301
+[[redirects]]
+  from = "/gallery"
+  to = "/about"
+  status = 301
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

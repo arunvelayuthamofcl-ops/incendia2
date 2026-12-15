@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import LifeSkillsRail from '../components/LifeSkillsRail.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { plans } from '../data/site';
+const plan = plans.find((p) => p.id === 'life-skills')!;
+---
+
+<Base title="Life Skills" description="12 hands-on life-skills modules for Grades 9–12: money, communication, digital safety, emotional intelligence, first aid and more. Weekend batches in Indiranagar, Bengaluru.">
+  <PageHero crumb="Life Skills" eyebrow="Life Skills · Any board" title="The skills school forgets to teach." lead="Twelve practical, activity-based modules — from budgeting and public speaking to first aid and career readiness. Taught in small weekend groups.">
+    <button class="btn btn--primary btn--lg" type="button" data-demo="Life Skills">Book a free demo class</button>
+    <a class="btn btn--ghost-dark btn--lg" href="#fee">See the fee</a>
+  </PageHero>
+
+  <section class="section section--dark">
+    <div class="wrap">
+      <LifeSkillsRail layout="grid" title="All 12 modules" subtitle="Tap a module to see what’s covered." />
+    </div>
+  </section>
+
+  <section class="section" id="fee">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">Fee</p>
+        <h2 class="h2">{plan.name}</h2>
+        <p class="lead" style="margin-top:16px">Open to students from every board. Also included in the Full Pathway with academics.</p>
+      </div>
+      <article class="card plan reveal">
+        <p class="plan__price">{plan.price}</p>
+        <p class="plan__per">for {plan.duration}</p>
+        <ul class="checks">{plan.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+        <button class="btn btn--dark" type="button" data-demo="Life Skills">Book a free demo</button>
+        <a class="link" href="/admissions#fees">Compare all plans →</a>
+      </article>
+    </div>
+  </section>
+
+  <CtaBand interest="Life Skills" title="Let them try one module, free." />
+</Base>
