@@ -1,0 +1,52 @@
+---
+import { site } from '../data/site';
+import Logo from './Logo.astro';
+import { whatsappUrl } from '../scripts/whatsapp';
+
+const columns = [
+  { title: 'Programmes', links: [
+    { label: 'Academics', href: '/academics' },
+    { label: 'Life Skills', href: '/life-skills' },
+    { label: 'Career Guidance', href: '/career-guidance' },
+  ] },
+  { title: 'Join', links: [
+    { label: 'Admissions & Fees', href: '/admissions' },
+    { label: 'Book a free demo', href: '/contact#demo' },
+    { label: 'FAQs', href: '/faqs' },
+  ] },
+  { title: 'Incendia', links: [
+    { label: 'About us', href: '/about' },
+    { label: 'Teach with us', href: '/careers' },
+    { label: 'Contact', href: '/contact' },
+  ] },
+];
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo id="logo-footer" />
+        <p class="muted" style="margin-top:12px;max-width:340px">
+          Demonstration-led tuition, life skills and career guidance for Grades 9–12.
+          CBSE · ICSE · IB · State boards.
+        </p>
+        <ul style="margin-top:18px">
+          <li><a href={site.phoneHref}>{site.phoneDisplay}</a></li>
+          <li><a href={whatsappUrl(site.whatsapp)} target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href={site.mapsUrl} target="_blank" rel="noopener">{site.area}</a></li>
+        </ul>
+      </div>
+      {columns.map((c) => (
+        <div>
+          <h2>{c.title}</h2>
+          <ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <div class="footer__bottom">
+      <span>© {new Date().getFullYear()} Incendia. Where every spark finds its flame.</span>
+      <span>Teaching since {site.since}</span>
+    </div>
+  </div>
+</footer>

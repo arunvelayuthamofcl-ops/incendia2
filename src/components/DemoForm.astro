@@ -1,0 +1,52 @@
+---
+// Free demo class request. Submitting opens WhatsApp with the answers typed
+// in. No phone number is asked for: WhatsApp already shows who sent it.
+import { grades, boards } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const interests = ['Academics', 'Life Skills', 'Career Guidance'];
+---
+
+<form class="form" data-demo-form novalidate>
+  <div class="field">
+    <label for={`${id}-name`}>Student’s name</label>
+    <input class="input" id={`${id}-name`} name="student" autocomplete="off" required />
+    <p class="error" data-error-for="student" hidden>Please enter the student’s name.</p>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for={`${id}-grade`}>Grade</label>
+      <select class="select" id={`${id}-grade`} name="grade" required>
+        <option value="">Select</option>
+        {grades.map((g) => <option>{g}</option>)}
+      </select>
+      <p class="error" data-error-for="grade" hidden>Please choose a grade.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-board`}>Board</label>
+      <select class="select" id={`${id}-board`} name="board">
+        <option value="">Select</option>
+        {boards.map((b) => <option>{b}</option>)}
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+  <fieldset class="fieldset">
+    <legend>Interested in <span class="hint">(choose any)</span></legend>
+    <div class="chips">
+      {interests.map((i) => (
+        <label class="chip"><input type="checkbox" name="interest" value={i} /><span>{i}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <input type="hidden" name="note" value="" />
+  <button class="btn btn--whatsapp btn--lg btn--block" type="submit">
+    <Icon name="message-circle" /> Book on WhatsApp
+  </button>
+  <p class="form-note">
+    <Icon name="check" size={16} />
+    <span>Opens WhatsApp with your answers filled in — just press send. The demo class is free, with no commitment.</span>
+  </p>
+</form>

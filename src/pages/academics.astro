@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import WeekTable from '../components/WeekTable.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { boardDetails, method, demoExamples, plans } from '../data/site';
+const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
+---
+
+<Base title="Academics" description="Demonstration-led tuition for Grades 9–12 — CBSE, ICSE, IB and State boards — in Indiranagar, Bengaluru. Weekly tests, small batches, free demo class.">
+  <PageHero crumb="Academics" eyebrow="Academics · Grades 9–12" title="Board coaching that starts with a demonstration." lead="Maths and Sciences taught by showing first: experiments, models and real examples, then board-style practice and weekly tests.">
+    <button class="btn btn--primary btn--lg" type="button" data-demo="Academics">Book a free demo class</button>
+    <a class="btn btn--ghost-dark btn--lg" href="#fees">See fees</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Boards we teach</p>
+        <h2 class="h2">Every major board, taught the way it’s examined.</h2>
+      </div>
+      <div class="grid grid--4">
+        {boardDetails.map((b) => (
+          <article class="card card--link reveal">
+            <div class="card__icon"><Icon name={b.icon} size={24} /></div>
+            <h3><button class="card__stretch" type="button" data-demo="Academics" data-demo-note={`Board: ${b.name}`}>{b.name}</button></h3>
+            <p>{b.text}</p>
+            <ul class="checks">{b.tags.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+            <span class="card__more">Book a {b.name} demo <Icon name="arrow-right" size={18} /></span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How a class works</p>
+        <h2 class="h2">See it. Understand it. Practise it. Apply it.</h2>
+      </div>
+      <ol class="steps reveal" role="list">
+        {method.map((m, i) => (
+          <li class="step"><span class="step__n">0{i + 1}</span><h3>{m.step}</h3><p>{m.text}</p></li>
+        ))}
+      </ol>
+      <div class="grid grid--3" style="margin-top:56px">
+        {demoExamples.map((d) => (
+          <article class="card reveal">
+            <div class="card__icon"><Icon name={d.icon} size={24} /></div>
+            <p class="eyebrow" style="font-size:12.5px">{d.subject}</p>
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="week">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Schedule</p>
+        <h2 class="h2">A typical week.</h2>
+        <p class="lead">Exact batch timings depend on grade and board — ask us on WhatsApp.</p>
+      </div>
+      <WeekTable />
+    </div>
+  </section>
+
+  <section class="section section--notion" id="fees">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Fees</p>
+        <h2 class="h2">Simple, upfront fees.</h2>
+      </div>
+      <div class="grid grid--2">
+        {fees.map((p) => (
+          <article class="card plan reveal">
+            <p class="eyebrow" style="font-size:12.5px">{p.for}</p>
+            <h3>{p.name}</h3>
+            <p class="plan__price">{p.price}</p>
+            <p class="plan__per">for {p.duration}</p>
+            <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+            <button class="btn btn--dark" type="button" data-demo="Academics" data-demo-note={`Plan: ${p.name}`} style="margin-top:auto">Book a free demo</button>
+          </article>
+        ))}
+      </div>
+      <p style="margin-top:24px"><a class="link" href="/admissions#fees">All plans, including the Full Pathway →</a></p>
+    </div>
+  </section>
+
+  <CtaBand interest="Academics" />
+</Base>

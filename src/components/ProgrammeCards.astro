@@ -1,0 +1,20 @@
+---
+// The three programmes side by side. Each whole card links to its page.
+import { programmes } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<div class="grid grid--3">
+  {programmes.map((p) => (
+    <article class="card card--link programme reveal">
+      <div class={`card__icon tint-${p.accent}`}><Icon name={p.icon} size={24} /></div>
+      <h3 class="h3"><a class="card__stretch" href={p.href}>{p.name}</a></h3>
+      <p>{p.pitch}</p>
+      <ul class="checks">
+        {p.points.map((pt) => <li><Icon name="check" size={18} />{pt}</li>)}
+      </ul>
+      <p class="programme__price">{p.price}</p>
+      <span class="card__more">Explore {p.name} <Icon name="arrow-right" size={18} /></span>
+    </article>
+  ))}
+</div>

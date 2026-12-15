@@ -1,0 +1,17 @@
+---
+import { faqs } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = limit ? faqs.slice(0, limit) : faqs;
+---
+
+<div class="faq">
+  {items.map((f) => (
+    <details>
+      <summary><Icon name="chevron-right" size={20} />{f.q}</summary>
+      <p>{f.a}</p>
+    </details>
+  ))}
+</div>

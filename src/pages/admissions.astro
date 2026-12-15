@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Chooser from '../components/Chooser.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { plans } from '../data/site';
+
+const steps = [
+  { title: 'Book a free demo', text: 'Tell us the grade and board. We reply on WhatsApp with a slot.' },
+  { title: 'Attend the class', text: 'Your child joins a real session. You meet the mentors and ask anything.' },
+  { title: 'Choose a plan', text: 'Pick the programme that fits. We share the batch timings and get started.' },
+];
+---
+
+<Base title="Admissions & Fees" description="How to join Incendia: book a free demo class, attend, then choose a plan. Fees for Board Prep, IB Support, Life Skills and the Full Pathway.">
+  <PageHero crumb="Admissions & Fees" eyebrow="Admissions" title="Joining takes three steps." lead="It starts with a free demo class, so your child can try it before you decide.">
+    <button class="btn btn--primary btn--lg" type="button" data-demo>Book a free demo class</button>
+    <a class="btn btn--ghost-dark btn--lg" href="#fees">See fees</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <ol class="steps reveal" role="list" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        {steps.map((s, i) => (
+          <li class="step"><span class="step__n">Step {i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--notion" id="fees">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Fees</p>
+        <h2 class="h2">Clear fees. No surprises.</h2>
+        <p class="lead">Career guidance and State Board coaching are priced on request.</p>
+      </div>
+      <div class="grid grid--4">
+        {plans.map((p) => (
+          <article class={`card plan reveal${p.featured ? ' plan--featured' : ''}`}>
+            {p.featured && <span class="badge">Best value</span>}
+            <p class="eyebrow" style="font-size:12.5px">{p.for}</p>
+            <h3>{p.name}</h3>
+            <p class="plan__price">{p.price}</p>
+            <p class="plan__per">for {p.duration}</p>
+            <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+            <button class={`btn ${p.featured ? 'btn--primary' : 'btn--dark'}`} type="button" style="margin-top:auto"
+              data-whatsapp-message={`Hi Incendia! I'd like to enquire about the ${p.name} plan (${p.price} for ${p.duration}).`}>
+              <Icon name="message-circle" size={18} /> Enquire
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="find">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Not sure which plan?</p>
+        <h2 class="h2">Find the right programme.</h2>
+      </div>
+      <Chooser />
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="section-head reveal"><h2 class="h2">Questions parents ask</h2></div>
+      <Faq />
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

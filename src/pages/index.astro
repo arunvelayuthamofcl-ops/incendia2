@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProgrammeCards from '../components/ProgrammeCards.astro';
+import LifeSkillsRail from '../components/LifeSkillsRail.astro';
+import Chooser from '../components/Chooser.astro';
+import WeekTable from '../components/WeekTable.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, method, demoExamples, careerTopics } from '../data/site';
+
+const tickets = [
+  { kicker: 'Academics · Physics', title: 'Watch light bend', text: 'See refraction happen, then learn the law.', icon: 'flask-conical', tint: 'blue', href: '/academics' },
+  { kicker: 'Life Skills · Money', title: 'Plan a monthly budget', text: 'UPI, saving and spotting scams.', icon: 'sprout', tint: 'green', href: '/life-skills' },
+  { kicker: 'Career Guidance', title: 'Science, Commerce or Arts?', text: 'Choose a stream with clarity.', icon: 'compass', tint: 'violet', href: '/career-guidance' },
+];
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="hero__meta">
+          <strong>Grades 9–12</strong> · CBSE · ICSE · IB · State · {site.area}
+        </p>
+        <h1 class="display">Tuition that <span class="flame-text">shows</span>, not just tells.</h1>
+        <p class="lead">
+          Incendia teaches Maths and Science through live, practical demonstrations — then adds the
+          life skills and career guidance school leaves out.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn--primary btn--lg" type="button" data-demo>Book a free demo class</button>
+          <a class="btn btn--ghost-dark btn--lg" href="#find">Find the right programme</a>
+        </div>
+        <ul class="trust" role="list">
+          <li><Icon name="check" size={18} />Free demo class</li>
+          <li><Icon name="check" size={18} />Small batches</li>
+          <li><Icon name="check" size={18} />Replies on WhatsApp</li>
+        </ul>
+      </div>
+      <div class="tickets" aria-label="What a week at Incendia looks like">
+        {tickets.map((t) => (
+          <a class="ticket" href={t.href}>
+            <span class={`ticket__icon tint-${t.tint}`}><Icon name={t.icon} size={26} /></span>
+            <span>
+              <span class="ticket__kicker">{t.kicker}</span>
+              <span class="ticket__title" style="display:block">{t.title}</span>
+              <span class="ticket__text" style="display:block">{t.text}</span>
+            </span>
+            <Icon name="arrow-right" class="icon--arrow" />
+          </a>
+        ))}
+        <p class="tickets__note">Example sessions</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="programmes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What we do</p>
+        <h2 class="h2">Three programmes. One goal: a confident student.</h2>
+        <p class="lead">Join one, or combine them. Every card opens the full details.</p>
+      </div>
+      <ProgrammeCards />
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How a class works</p>
+        <h2 class="h2">See it first. The formula comes after.</h2>
+        <p class="lead">Students remember what they watch happen. So every new concept starts with a demonstration.</p>
+      </div>
+      <ol class="steps reveal" role="list">
+        {method.map((m, i) => (
+          <li class="step">
+            <span class="step__n">0{i + 1}</span>
+            <h3>{m.step}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="grid grid--3" style="margin-top:56px">
+        {demoExamples.map((d) => (
+          <article class="card reveal">
+            <div class="card__icon"><Icon name={d.icon} size={24} /></div>
+            <p class="eyebrow" style="font-size:12.5px">{d.subject}</p>
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="life-skills">
+    <div class="wrap">
+      <LifeSkillsRail />
+      <p style="margin-top:28px"><a class="link" href="/life-skills">See all 12 modules and fees →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">Career guidance</p>
+        <h2 class="h2">The right stream. The right course. No guesswork.</h2>
+        <p class="lead" style="margin-top:18px">
+          Most students choose a stream or a course because a friend did. We help your child choose
+          with facts: what each path involves, which exams lead there and when to start.
+        </p>
+        <div class="btn-row" style="margin-top:28px">
+          <a class="btn btn--dark" href="/career-guidance">Explore career guidance</a>
+          <button class="btn btn--ghost" type="button" data-demo="Career Guidance">Book a session</button>
+        </div>
+      </div>
+      <div class="grid grid--2">
+        {careerTopics.map((c) => (
+          <article class="card card--link reveal">
+            <div class="card__icon tint-violet"><Icon name={c.icon} size={22} /></div>
+            <h3><a class="card__stretch" href="/career-guidance">{c.title}</a></h3>
+            <p>{c.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--notion" id="find">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Find the right programme</p>
+        <h2 class="h2">Three questions. One clear answer.</h2>
+        <p class="lead">Tell us about your child and we’ll show you where to start, with the fee.</p>
+      </div>
+      <Chooser />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">A typical week</p>
+        <h2 class="h2">What your child’s week looks like.</h2>
+      </div>
+      <WeekTable />
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Questions parents ask</p>
+        <h2 class="h2">Good questions.</h2>
+      </div>
+      <Faq limit={4} />
+      <p style="margin-top:24px"><a class="link" href="/faqs">All questions →</a></p>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

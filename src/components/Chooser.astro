@@ -1,0 +1,93 @@
+---
+// "Find the right programme": three questions, one recommendation with
+// its price and a WhatsApp button. Logic lives in scripts/chooser.ts.
+import { grades, boards } from '../data/site';
+import Icon from './Icon.astro';
+
+const goals = [
+  { value: 'marks', label: 'Better marks' },
+  { value: 'skills', label: 'Life skills' },
+  { value: 'career', label: 'Career clarity' },
+  { value: 'all', label: 'All of it' },
+];
+---
+
+<div class="chooser reveal" data-chooser>
+  <form class="chooser__form" onsubmit="return false">
+    <div class="fieldset">
+      <p class="field" style="font-weight:650;font-size:14.5px">1. Which grade is your child in?</p>
+      <div class="chips">
+        {grades.map((g) => <label class="chip"><input type="radio" name="grade" value={g} /><span>{g}</span></label>)}
+      </div>
+    </div>
+    <div class="fieldset">
+      <p style="font-weight:650;font-size:14.5px">2. Which board?</p>
+      <div class="chips">
+        {boards.map((b) => <label class="chip"><input type="radio" name="board" value={b} /><span>{b}</span></label>)}
+      </div>
+    </div>
+    <div class="fieldset">
+      <p style="font-weight:650;font-size:14.5px">3. What matters most right now?</p>
+      <div class="chips">
+        {goals.map((g) => <label class="chip"><input type="radio" name="goal" value={g.value} /><span>{g.label}</span></label>)}
+      </div>
+    </div>
+  </form>
+  <div class="chooser__result" aria-live="polite">
+    <p class="eyebrow">Our suggestion</p>
+    <div data-chooser-empty>
+      <h3 class="h3" style="font-size:28px;margin-top:4px">Answer three quick questions.</h3>
+      <p class="chooser__empty" style="margin-top:10px">We’ll suggest the programme that fits, with its fee.</p>
+    </div>
+    <div data-chooser-out hidden>
+      <h3 class="h3" style="font-size:28px;margin-top:4px" data-out-name></h3>
+      <p class="chooser__empty" style="margin-top:6px" data-out-why></p>
+      <p class="chooser__price" style="margin-top:22px" data-out-price></p>
+      <p class="chooser__empty" data-out-per></p>
+      <div class="btn-row" style="margin-top:26px">
+        <button class="btn btn--whatsapp" type="button" data-out-cta><Icon name="message-circle" /> Book a free demo</button>
+        <a class="btn btn--ghost-dark" href="/admissions#fees">All fees</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { recommend } from '../scripts/chooser';
+  import { buildMessage, openWhatsApp } from '../scripts/whatsapp';
+
+  const WHATSAPP = document.documentElement.dataset.whatsapp ?? '';
+
+  document.querySelectorAll<HTMLElement>('[data-chooser]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const empty = root.querySelector<HTMLElement>('[data-chooser-empty]')!;
+    const out = root.querySelector<HTMLElement>('[data-chooser-out]')!;
+    const set = (sel: string, text: string) => (root.querySelector(sel)!.textContent = text);
+    let current: ReturnType<typeof recommend> = null;
+
+    form.addEventListener('change', () => {
+      const d = new FormData(form);
+      const answers = {
+        grade: String(d.get('grade') ?? ''),
+        board: String(d.get('board') ?? ''),
+        goal: String(d.get('goal') ?? ''),
+      };
+      current = recommend(answers);
+      empty.hidden = !!current;
+      out.hidden = !current;
+      if (!current) return;
+      set('[data-out-name]', current.name);
+      set('[data-out-why]', current.why);
+      set('[data-out-price]', current.price);
+      set('[data-out-per]', current.per);
+      (out as HTMLElement).dataset.message = buildMessage(
+        "Hi Incendia! I'd like to book a free demo class.",
+        { Grade: answers.grade, Board: answers.board, 'Interested in': current.name },
+      );
+    });
+
+    root.querySelector('[data-out-cta]')!.addEventListener('click', () => {
+      if (out.dataset.message) openWhatsApp(WHATSAPP, out.dataset.message);
+    });
+  });
+</script>

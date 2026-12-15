@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+const subjects = ['Maths', 'Physics', 'Chemistry', 'Biology', 'Hindi', 'Kannada', 'Others'];
+const gradeOpts = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+const boardOpts = ['CBSE', 'ICSE', 'IB', 'State Board', 'Others'];
+---
+
+<Base title="Teach with us" description={`Teach at Incendia, ${site.area}. We're looking for teachers who like to show, not just tell.`}>
+  <PageHero crumb="Teach with us" eyebrow="Careers" title="Teach the way you wish you’d been taught." lead={`We’re looking for teachers who explain by demonstrating. Classes are at our ${site.area} centre, Monday to Friday, 6–9 PM.`} />
+
+  <section class="section">
+    <div class="wrap" style="max-width:760px">
+      <form class="form card" data-careers-form novalidate>
+        <h2 class="h3" style="font-size:24px">Apply</h2>
+        <p>Your application opens in WhatsApp, ready to send. Attach your CV there.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="c-name">Full name</label>
+            <input class="input" id="c-name" name="name" autocomplete="name" required />
+            <p class="error" data-error-for="name" hidden>Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="c-mobile">Mobile number</label>
+            <input class="input" id="c-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required />
+            <p class="error" data-error-for="mobile" hidden>Please enter a 10-digit mobile number.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-email">Email <span class="hint">(optional)</span></label>
+          <input class="input" id="c-email" name="email" type="email" autocomplete="email" />
+          <p class="error" data-error-for="email" hidden>Please check the email address.</p>
+        </div>
+        <fieldset class="fieldset">
+          <legend>Subjects you teach</legend>
+          <div class="chips">{subjects.map((s) => <label class="chip"><input type="checkbox" name="subjects" value={s} /><span>{s}</span></label>)}</div>
+          <p class="error" data-error-for="subjects" hidden>Pick at least one subject.</p>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend>Grades</legend>
+          <div class="chips">{gradeOpts.map((s) => <label class="chip"><input type="checkbox" name="grades" value={s} /><span>{s}</span></label>)}</div>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend>Boards</legend>
+          <div class="chips">{boardOpts.map((s) => <label class="chip"><input type="checkbox" name="boards" value={s} /><span>{s}</span></label>)}</div>
+        </fieldset>
+        <div class="field-row">
+          <div class="field">
+            <label for="c-exp">Teaching experience</label>
+            <select class="select" id="c-exp" name="experience">
+              <option value="">Select</option>
+              <option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-qual">Highest qualification</label>
+            <input class="input" id="c-qual" name="qualification" placeholder="e.g. M.Sc. Physics, B.Ed." />
+          </div>
+        </div>
+        <fieldset class="fieldset">
+          <legend>Can you teach offline in Indiranagar, Mon–Fri, 6–9 PM?</legend>
+          <div class="chips">{['Yes', 'No', 'Maybe'].map((s) => <label class="chip"><input type="radio" name="offline" value={s} /><span>{s}</span></label>)}</div>
+        </fieldset>
+        <div class="field">
+          <label for="c-notes">Anything else? <span class="hint">(optional)</span></label>
+          <textarea class="textarea" id="c-notes" name="notes" rows="3"></textarea>
+        </div>
+        <button class="btn btn--whatsapp btn--lg btn--block" type="submit"><Icon name="message-circle" /> Send application on WhatsApp</button>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { buildMessage, openWhatsApp } from '../scripts/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('[data-careers-form]');
+  if (form) {
+    const showError = (name: string, show: boolean) => {
+      const el = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (el) el.hidden = !show;
+      const input = form.querySelector<HTMLInputElement>(`[name="${name}"]:not([type=checkbox])`);
+      if (input) input.setAttribute('aria-invalid', String(show));
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+      const all = (k: string) => data.getAll(k).map(String).join(', ');
+      const name = get('name');
+      const mobile = get('mobile').replace(/[\s-]/g, '').replace(/^(\+91|0)/, '');
+      const email = get('email');
+      const errors = {
+        name: !name,
+        mobile: !/^[6-9]\d{9}$/.test(mobile),
+        email: !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+        subjects: data.getAll('subjects').length === 0,
+      };
+      Object.entries(errors).forEach(([k, v]) => showError(k, v));
+      const first = Object.entries(errors).find(([, v]) => v);
+      if (first) {
+        form.querySelector<HTMLElement>(`[name="${first[0]}"]`)?.focus();
+        return;
+      }
+      const message = buildMessage('Hi Incendia! I’d like to apply to teach with you.', {
+        Name: name,
+        'Mobile': mobile,
+        'Email': email,
+        'Subjects': all('subjects'),
+        'Grades': all('grades'),
+        'Boards': all('boards'),
+        'Experience': get('experience'),
+        'Qualification': get('qualification'),
+        'Offline Mon–Fri 6–9 PM': get('offline'),
+        'Notes': get('notes'),
+      });
+      openWhatsApp(document.documentElement.dataset.whatsapp ?? '', message);
+    });
+  }
+</script>
