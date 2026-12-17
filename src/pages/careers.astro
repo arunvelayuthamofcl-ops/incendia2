@@ -20,18 +20,18 @@ const boardOpts = ['CBSE', 'ICSE', 'IB', 'State Board', 'Others'];
         <div class="field-row">
           <div class="field">
             <label for="c-name">Full name</label>
-            <input class="input" id="c-name" name="name" autocomplete="name" required />
+            <input class="input" id="c-name" name="name" autocomplete="name" maxlength="80" required />
             <p class="error" data-error-for="name" hidden>Please enter your name.</p>
           </div>
           <div class="field">
             <label for="c-mobile">Mobile number</label>
-            <input class="input" id="c-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required />
+            <input class="input" id="c-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required />
             <p class="error" data-error-for="mobile" hidden>Please enter a 10-digit mobile number.</p>
           </div>
         </div>
         <div class="field">
           <label for="c-email">Email <span class="hint">(optional)</span></label>
-          <input class="input" id="c-email" name="email" type="email" autocomplete="email" />
+          <input class="input" id="c-email" name="email" type="email" autocomplete="email" maxlength="120" />
           <p class="error" data-error-for="email" hidden>Please check the email address.</p>
         </div>
         <fieldset class="fieldset">
@@ -57,7 +57,7 @@ const boardOpts = ['CBSE', 'ICSE', 'IB', 'State Board', 'Others'];
           </div>
           <div class="field">
             <label for="c-qual">Highest qualification</label>
-            <input class="input" id="c-qual" name="qualification" placeholder="e.g. M.Sc. Physics, B.Ed." />
+            <input class="input" id="c-qual" name="qualification" placeholder="e.g. M.Sc. Physics, B.Ed." maxlength="120" />
           </div>
         </div>
         <fieldset class="fieldset">
@@ -66,7 +66,7 @@ const boardOpts = ['CBSE', 'ICSE', 'IB', 'State Board', 'Others'];
         </fieldset>
         <div class="field">
           <label for="c-notes">Anything else? <span class="hint">(optional)</span></label>
-          <textarea class="textarea" id="c-notes" name="notes" rows="3"></textarea>
+          <textarea class="textarea" id="c-notes" name="notes" rows="3" maxlength="1000"></textarea>
         </div>
         <button class="btn btn--whatsapp btn--lg btn--block" type="submit"><Icon name="message-circle" /> Send application on WhatsApp</button>
       </form>

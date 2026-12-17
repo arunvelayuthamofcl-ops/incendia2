@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icon.astro';
+import SubNav from '../components/SubNav.astro';
+import PlanCard from '../components/PlanCard.astro';
+import PlanPeeks from '../components/PlanPeeks.astro';
 import Chooser from '../components/Chooser.astro';
 import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -19,8 +21,9 @@ const steps = [
     <button class="btn btn--primary btn--lg" type="button" data-demo>Book a free demo class</button>
     <a class="btn btn--ghost-dark btn--lg" href="#fees">See fees</a>
   </PageHero>
+  <SubNav name="Admissions" interest="" links={[{ label: 'Steps', href: '#steps' }, { label: 'Fees', href: '#fees' }, { label: 'Which plan?', href: '#find' }, { label: 'FAQs', href: '#faqs' }]} />
 
-  <section class="section">
+  <section class="section" id="steps">
     <div class="wrap">
       <ol class="steps reveal" role="list" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
         {steps.map((s, i) => (
@@ -35,23 +38,10 @@ const steps = [
       <div class="section-head reveal">
         <p class="eyebrow">Fees</p>
         <h2 class="h2">Clear fees. No surprises.</h2>
-        <p class="lead">Career guidance and State Board coaching are priced on request.</p>
+        <p class="lead">Tap a plan for what’s included and how joining works. Career guidance and State Board coaching are priced on request.</p>
       </div>
       <div class="grid grid--4">
-        {plans.map((p) => (
-          <article class={`card plan reveal${p.featured ? ' plan--featured' : ''}`}>
-            {p.featured && <span class="badge">Best value</span>}
-            <p class="eyebrow" style="font-size:12.5px">{p.for}</p>
-            <h3>{p.name}</h3>
-            <p class="plan__price">{p.price}</p>
-            <p class="plan__per">for {p.duration}</p>
-            <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
-            <button class={`btn ${p.featured ? 'btn--primary' : 'btn--dark'}`} type="button" style="margin-top:auto"
-              data-whatsapp-message={`Hi Incendia! I'd like to enquire about the ${p.name} plan (${p.price} for ${p.duration}).`}>
-              <Icon name="message-circle" size={18} /> Enquire
-            </button>
-          </article>
-        ))}
+        {plans.map((p) => <PlanCard plan={p} action="enquire" />)}
       </div>
     </div>
   </section>
@@ -66,7 +56,7 @@ const steps = [
     </div>
   </section>
 
-  <section class="section section--grey">
+  <section class="section section--grey" id="faqs">
     <div class="wrap">
       <div class="section-head reveal"><h2 class="h2">Questions parents ask</h2></div>
       <Faq />
@@ -74,4 +64,5 @@ const steps = [
   </section>
 
   <CtaBand />
+  <PlanPeeks items={plans} group="plans" />
 </Base>

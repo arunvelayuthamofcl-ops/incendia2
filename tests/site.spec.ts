@@ -232,3 +232,87 @@ test('programme sub-menu: links jump to sections and light up; Book opens the fo
     await expect(page.locator('#demo-dialog input[value="Academics"]')).toBeChecked();
   }
 });
+
+test('fee cards open a details panel; the Enquire button still messages directly', async ({ page, isMobile }) => {
+  await stubWhatsApp(page);
+  await page.goto('/admissions#fees');
+  // Click the card itself (its price), not a button.
+  await page.locator('.plan:has([data-open-dialog="plan-board-prep"])').click({ position: { x: 40, y: 150 } });
+  const panel = page.locator('#plan-board-prep');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('About ₹6,000 a month');
+  await expect(panel).toContainText('How joining works');
+  if (!isMobile) await expect(panel).toHaveClass(/is-side/);
+  await panel.getByRole('button', { name: 'Next plan' }).click();
+  await expect(page.locator('#plan-ib')).toBeVisible();
+  await page.locator('#plan-ib').getByRole('button', { name: 'Ask on WhatsApp' }).click();
+  const msg = decode((await opened(page))[0]);
+  expect(msg).toContain('IB Support plan');
+  expect(msg).toContain('Ref: admissions · plan-ib');
+
+  // Book from the panel pre-fills the plan in the demo form.
+  await page.keyboard.press('Escape');
+  await page.locator('.plan:has([data-open-dialog="plan-board-prep"])').click({ position: { x: 40, y: 150 } });
+  await page.locator('#plan-board-prep').getByRole('button', { name: 'Book a free demo' }).click();
+  await expect(page.locator('#demo-dialog')).toBeVisible();
+  await expect(page.locator('#demo-dialog input[name="note"]')).toHaveValue('Plan: Board Prep');
+
+  // The button on the card acts directly, without opening the panel.
+  await page.keyboard.press('Escape');
+  await page.locator('.plan').filter({ hasText: 'Full Pathway' }).getByRole('button', { name: 'Enquire' }).click();
+  await expect(page.locator('#plan-full')).toBeHidden();
+  expect(decode((await opened(page))[1])).toContain('Ref: admissions · fees');
+});
+
+test('every fee card on Academics and Life Skills opens its panel', async ({ page }) => {
+  for (const [path, id] of [['/academics', 'board-prep'], ['/academics', 'ib'], ['/life-skills', 'life-skills']]) {
+    await page.goto(`${path}#fee`);
+    await page.locator(`[data-open-dialog="plan-${id}"]`).click();
+    await expect(page.locator(`#plan-${id}`)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  }
+});
+
+test('demo form message says which button it came from', async ({ page }) => {
+  await stubWhatsApp(page);
+  await page.goto('/academics');
+  await page.locator('#boards').getByRole('button', { name: 'IB' }).first().click();
+  const form = page.locator('#demo-dialog form');
+  await form.getByLabel('Student’s name').fill('Ravi');
+  await form.getByLabel('Grade').selectOption('Grade 11');
+  await form.getByRole('button', { name: /WhatsApp/ }).click();
+  expect(decode((await opened(page))[0])).toContain('Ref: academics · boards');
+});
+
+test('bottom bar on tablets matches the page', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 820, height: 1100 } });
+  await page.goto('/life-skills');
+  const bar = page.locator('.action-bar');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Book a free demo' }).click();
+  await expect(page.locator('#demo-dialog input[value="Life Skills"]')).toBeChecked();
+  expect(decodeURIComponent(await bar.getByRole('link', { name: 'WhatsApp' }).getAttribute('href') ?? '')).toContain('about Life Skills');
+  await page.close();
+});
+
+
+test('security headers are generated with a strict script policy', async () => {
+  const { readFileSync } = await import('node:fs');
+  const h = readFileSync('dist/_headers', 'utf8');
+  expect(h).toMatch(/Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-/);
+  expect(h).not.toContain("'unsafe-inline' https"); // scripts never allow unsafe-inline
+  expect(h).not.toMatch(/script-src[^;]*unsafe-inline/);
+  for (const name of ['Strict-Transport-Security', 'X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', "frame-ancestors 'none'", 'Referrer-Policy', 'Permissions-Policy']) {
+    expect(h).toContain(name);
+  }
+});
+
+test('pressing Enter in the fee chooser does not reload the page', async ({ page }) => {
+  await page.goto('/admissions#find');
+  await page.evaluate(() => ((window as any).__same = true));
+  await page.locator('.chooser__form select, .chooser__form input').first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as any).__same)).toBe(true);
+});

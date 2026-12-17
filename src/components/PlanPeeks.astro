@@ -1,0 +1,54 @@
+---
+// Details panels for fee plans. Desktop: Notion-style side peek with
+// previous/next between the plans on the page. Phone: bottom sheet.
+// Behaviour lives in scripts/site.ts (shared with the module panels).
+import Icon from './Icon.astro';
+import { plans } from '../data/site';
+
+type Plan = (typeof plans)[number];
+interface Props { items: Plan[]; group: string }
+const { items, group } = Astro.props;
+const joining = [
+  'Book a free demo class. We confirm a time on WhatsApp.',
+  'Your child attends a real session; you meet the mentors.',
+  'If it’s a fit, pick a batch time and start.',
+];
+---
+
+{items.map((p, i) => (
+  <dialog class="peek plan-peek" id={`plan-${p.id}`} aria-labelledby={`plan-${p.id}-title`} data-group={group}>
+    <div class="peek-bar">
+      <span class="peek-bar__count">{items.length > 1 ? `Plan ${i + 1} of ${items.length}` : 'Fee details'}</span>
+      <div class="peek-bar__nav">
+        {items.length > 1 && (
+          <>
+            <button class="peek-btn" type="button" aria-label="Previous plan" data-peek="prev"><Icon name="chevron-up" size={18} /></button>
+            <button class="peek-btn" type="button" aria-label="Next plan" data-peek="next"><Icon name="chevron-down" size={18} /></button>
+          </>
+        )}
+        <button class="peek-btn" type="button" aria-label="Close" data-close><Icon name="x" size={18} /></button>
+      </div>
+    </div>
+    <div class="dialog__hero">
+      <p class="dialog__kicker">{p.for}</p>
+      <h2 id={`plan-${p.id}-title`} class="h2 dialog__title" tabindex="-1">{p.name}</h2>
+      <p class="plan-peek__price">{p.price} <span>for {p.duration}</span></p>
+      <p class="plan-peek__approx">{p.approx}</p>
+    </div>
+    <div class="dialog__body">
+      <h3 class="peek-h">Who it’s for</h3>
+      <p class="muted">{p.who}</p>
+      <h3 class="peek-h">What’s included</h3>
+      <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
+      <h3 class="peek-h">How joining works</h3>
+      <ol class="peek-steps">{joining.map((t) => <li>{t}</li>)}</ol>
+      <p class="muted" style="margin-top:16px;font-size:15px">Batch timings depend on grade and board. We’ll share them on WhatsApp.</p>
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn--primary" type="button" data-demo={p.interest} data-demo-note={`Plan: ${p.name}`}>Book a free demo</button>
+        <button class="btn btn--ghost" type="button" data-whatsapp-message={`Hi Incendia! I'd like to enquire about the ${p.name} plan (${p.price} for ${p.duration}).`}>
+          <Icon name="message-circle" size={18} /> Ask on WhatsApp
+        </button>
+      </div>
+    </div>
+  </dialog>
+))}
