@@ -309,3 +309,23 @@ test('information that isn’t clickable isn’t drawn as a box', async ({ page 
     expect(dead, path).toBe(0);
   }
 });
+
+test('security headers are generated with a strict script policy', async () => {
+  const { readFileSync } = await import('node:fs');
+  const h = readFileSync('dist/_headers', 'utf8');
+  expect(h).toMatch(/Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-/);
+  expect(h).not.toContain("'unsafe-inline' https"); // scripts never allow unsafe-inline
+  expect(h).not.toMatch(/script-src[^;]*unsafe-inline/);
+  for (const name of ['Strict-Transport-Security', 'X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', "frame-ancestors 'none'", 'Referrer-Policy', 'Permissions-Policy']) {
+    expect(h).toContain(name);
+  }
+});
+
+test('pressing Enter in the fee chooser does not reload the page', async ({ page }) => {
+  await page.goto('/admissions#find');
+  await page.evaluate(() => ((window as any).__same = true));
+  await page.locator('.chooser__form select, .chooser__form input').first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as any).__same)).toBe(true);
+});

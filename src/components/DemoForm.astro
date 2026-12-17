@@ -12,7 +12,7 @@ const interests = ['Academics', 'Life Skills', 'Career Guidance'];
 <form class="form" data-demo-form novalidate>
   <div class="field">
     <label for={`${id}-name`}>Student’s name</label>
-    <input class="input" id={`${id}-name`} name="student" autocomplete="off" required />
+    <input class="input" id={`${id}-name`} name="student" autocomplete="off" maxlength="80" required />
     <p class="error" data-error-for="student" hidden>Please enter the student’s name.</p>
   </div>
   <div class="field-row">

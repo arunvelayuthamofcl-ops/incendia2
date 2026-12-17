@@ -13,7 +13,7 @@ const goals = [
 ---
 
 <div class="chooser reveal" data-chooser>
-  <form class="chooser__form" onsubmit="return false">
+  <form class="chooser__form">
     <div class="fieldset">
       <p class="field" style="font-weight:650;font-size:14.5px">1. Which grade is your child in?</p>
       <div class="chips">
@@ -65,6 +65,8 @@ const goals = [
     const set = (sel: string, text: string) => (root.querySelector(sel)!.textContent = text);
     let current: ReturnType<typeof recommend> = null;
 
+    // Answers update the result live; pressing Enter must not reload the page.
+    form.addEventListener('submit', (e) => e.preventDefault());
     form.addEventListener('change', () => {
       const d = new FormData(form);
       const answers = {

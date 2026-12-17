@@ -41,6 +41,25 @@ npx playwright install chromium   # first time only
 npm run build && npm test
 ```
 
+## Security
+
+The site is static: no server, database, logins, passwords or API keys, so
+there is nothing to steal from it and no form data is stored. Enquiries go
+straight to WhatsApp.
+
+- `npm run build` also runs `scripts/security-headers.mjs`, which writes
+  `dist/_headers`: a Content Security Policy that only lets the site's own
+  scripts run (each inline script allowed by its hash), plus HSTS,
+  anti-framing, nosniff, referrer and permissions headers. The build fails if
+  an inline `onclick=`-style handler or `javascript:` link is added, since the
+  policy would block it.
+- `package.json` pins `css-what` to a patched version (`overrides`) so
+  `npm audit` reports 0 vulnerabilities. Run `npm audit` after updating packages.
+- Never commit keys or `.env` files. If one is ever needed (e.g. a form
+  service), set it in Netlify → Site configuration → Environment variables.
+- The real risks for a site like this are the accounts around it: turn on
+  two-factor login for GitHub, Netlify and the domain registrar.
+
 ## Deploying
 
 Netlify builds the site using `netlify.toml` (`npm run build`, publishing `dist`). Old Flutter-era URLs such as `/program` and `/fees` redirect permanently to their new pages.
