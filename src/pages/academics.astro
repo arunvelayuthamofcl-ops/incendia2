@@ -59,6 +59,10 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
             <div class="vpop" aria-hidden="true">
               <div class="vpop__media">
                 <video muted loop playsinline preload="none" poster={`/media/${d.clip}.jpg`} data-src={`/media/${d.clip}.mp4`}></video>
+                <button class="vpop__sound" type="button" tabindex="-1" aria-pressed="false" aria-label="Turn sound on" data-sound>
+                  <span class="vpop__off"><Icon name="volume-x" size={16} /><span>Tap for sound</span></span>
+                  <span class="vpop__on"><Icon name="volume-2" size={16} /></span>
+                </button>
               </div>
               <div class="vpop__body">
                 <p class="vpop__kicker">{d.subject}<span class="vpop__live"><span class="vpop__dot"></span>Live demo</span></p>
