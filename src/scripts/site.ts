@@ -134,6 +134,42 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
   track?.addEventListener('scroll', () => { window.clearTimeout(timer); clear(); }, { passive: true });
 });
 
+// ---------- Video preview cards (Netflix-style) ----------
+// Rest the mouse on a card and it grows into a preview with its clip
+// playing. The clip only downloads on first hover. With reduced motion the
+// preview opens on its still image and the clip doesn't play.
+document.querySelectorAll<HTMLElement>('[data-vcard]').forEach((card) => {
+  const pop = card.querySelector<HTMLElement>('.vpop');
+  const video = card.querySelector<HTMLVideoElement>('video');
+  if (!pop || !video) return;
+  let timer = 0;
+  const open = () => {
+    // Grow away from the edge of the row, so the preview stays on screen.
+    const row = card.parentElement!.getBoundingClientRect();
+    const r = card.getBoundingClientRect();
+    card.dataset.origin = r.left - row.left < 8 ? 'left' : row.right - r.right < 8 ? 'right' : 'center';
+    if (!video.src) video.src = video.dataset.src!;
+    card.classList.add('is-pop');
+    if (!reduced.matches) { video.currentTime = 0; video.play().catch(() => {}); }
+    track('preview_play', { clip: video.dataset.src!.split('/').pop()! });
+  };
+  const close = () => {
+    window.clearTimeout(timer);
+    card.classList.remove('is-pop');
+    video.pause();
+  };
+  card.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+    timer = window.setTimeout(open, reduced.matches ? 150 : 380);
+  });
+  card.addEventListener('pointerleave', close);
+  // Clicking anywhere on the preview does what clicking the card does.
+  pop.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    card.querySelector<HTMLElement>('.card__stretch')?.click();
+  });
+});
+
 // ---------- Demo form ----------
 const demoDialog = document.getElementById('demo-dialog') as HTMLDialogElement | null;
 let demoSource = '';

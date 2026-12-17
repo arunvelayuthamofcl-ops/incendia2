@@ -49,12 +49,26 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
       <h3 class="h3 reveal" style="margin-top:72px;font-size:clamp(22px,2.4vw,28px)">The same approach in every subject</h3>
       <div class="grid grid--3" style="margin-top:24px">
         {demoExamples.map((d) => (
-          <article class="card card--link reveal">
+          <article class="card card--link reveal vcard" data-vcard>
             <div class="card__icon"><Icon name={d.icon} size={24} /></div>
             <p class="eyebrow" style="font-size:12.5px">{d.subject}</p>
             <h3><button class="card__stretch" type="button" data-demo="Academics" data-demo-note={`Demo: ${d.title} (${d.subject})`}>{d.title}</button></h3>
             <p>{d.text}</p>
             <span class="card__more">See it in a free demo <Icon name="arrow-right" size={18} /></span>
+            <!-- Netflix-style preview (mouse only): the card grows and the clip plays. -->
+            <div class="vpop" aria-hidden="true">
+              <div class="vpop__media">
+                <video muted loop playsinline preload="none" poster={`/media/${d.clip}.jpg`} data-src={`/media/${d.clip}.mp4`}></video>
+              </div>
+              <div class="vpop__body">
+                <p class="vpop__kicker">{d.subject}<span class="vpop__live"><span class="vpop__dot"></span>Live demo</span></p>
+                <p class="vpop__title">{d.title}</p>
+                <div class="vpop__actions">
+                  <button class="btn btn--primary btn--sm" type="button" tabindex="-1" data-demo="Academics" data-demo-note={`Demo: ${d.title} (${d.subject})`}>Book this demo</button>
+                  <span class="vpop__note">Free · in class, for real</span>
+                </div>
+              </div>
+            </div>
           </article>
         ))}
       </div>

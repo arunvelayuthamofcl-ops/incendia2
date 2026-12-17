@@ -144,18 +144,21 @@ export const demoExamples = [
     subject: 'Physics',
     icon: 'zap',
     title: 'Watch light bend',
+    clip: 'demo-light',
     text: 'A beam through a glass of water — before anyone writes Snell’s law.',
   },
   {
     subject: 'Chemistry',
     icon: 'test-tube',
     title: 'See an indicator change',
+    clip: 'demo-indicator',
     text: 'Colour changes in real solutions — before balancing acid–base equations.',
   },
   {
     subject: 'Maths',
     icon: 'dice-5',
     title: 'Roll for probability',
+    clip: 'demo-dice',
     text: 'Students run the experiment, then discover the formula from their own data.',
   },
 ];
