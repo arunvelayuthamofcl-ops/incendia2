@@ -137,14 +137,7 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
 // ---------- Video preview cards (Netflix-style) ----------
 // Rest the mouse on a card and it grows into a preview with its clip
 // playing. The clip only downloads on first hover. With reduced motion the
-// preview opens on its still image and the clip doesn't play. Clips start
-// muted (browsers block sound that starts on its own); one tap on the sound
-// button turns sound on for every preview on the page.
-let soundOn = false;
-const playClip = (video: HTMLVideoElement) => {
-  video.muted = !soundOn;
-  video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
-};
+// preview opens on its still image and the clip doesn't play.
 document.querySelectorAll<HTMLElement>('[data-vcard]').forEach((card) => {
   const pop = card.querySelector<HTMLElement>('.vpop');
   const video = card.querySelector<HTMLVideoElement>('video');
@@ -157,7 +150,7 @@ document.querySelectorAll<HTMLElement>('[data-vcard]').forEach((card) => {
     card.dataset.origin = r.left - row.left < 8 ? 'left' : row.right - r.right < 8 ? 'right' : 'center';
     if (!video.src) video.src = video.dataset.src!;
     card.classList.add('is-pop');
-    if (!reduced.matches) { video.currentTime = 0; playClip(video); }
+    if (!reduced.matches) { video.currentTime = 0; video.play().catch(() => {}); }
     track('preview_play', { clip: video.dataset.src!.split('/').pop()! });
   };
   const close = () => {
@@ -170,16 +163,6 @@ document.querySelectorAll<HTMLElement>('[data-vcard]').forEach((card) => {
     timer = window.setTimeout(open, reduced.matches ? 150 : 380);
   });
   card.addEventListener('pointerleave', close);
-  card.querySelector<HTMLButtonElement>('[data-sound]')?.addEventListener('click', () => {
-    soundOn = !soundOn;
-    document.documentElement.classList.toggle('sound-on', soundOn);
-    document.querySelectorAll<HTMLButtonElement>('[data-sound]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(soundOn));
-      b.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
-    });
-    if (soundOn) playClip(video); else video.muted = true;
-    track('preview_sound', { on: soundOn ? 'yes' : 'no' });
-  });
   // Clicking anywhere on the preview does what clicking the card does.
   pop.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button')) return;

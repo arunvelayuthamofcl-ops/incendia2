@@ -260,13 +260,6 @@ button.card__stretch:focus-visible::after { outline: 3px solid var(--brand); out
 }
 .vpop__media { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .vpop__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vpop__sound { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px;
-  border: 0; border-radius: 999px; background: rgb(0 0 0 / 0.6); color: #fff; font: 600 12.5px/1 var(--font, inherit); cursor: pointer;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .15s ease; }
-.vpop__sound:hover { background: rgb(0 0 0 / 0.8); }
-.vpop__off, .vpop__on { display: inline-flex; align-items: center; gap: 7px; }
-.vpop__on, .sound-on .vpop__off { display: none; }
-.sound-on .vpop__on { display: inline-flex; }
 .vcard .vpop__live { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; color: #fff; letter-spacing: .04em; text-transform: none; font-size: 12.5px; }
 .vpop__dot { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; box-shadow: 0 0 0 0 rgb(239 68 68 / .7); animation: live 1.6s infinite; }
 @keyframes live { 70% { box-shadow: 0 0 0 8px rgb(239 68 68 / 0); } 100% { box-shadow: 0 0 0 0 rgb(239 68 68 / 0); } }
