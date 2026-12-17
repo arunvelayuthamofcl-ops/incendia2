@@ -512,21 +512,7 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 .contact-row small { display: block; color: var(--muted); font-size: 13.5px; }
 .contact-row strong { font-weight: 650; }
 
-/* ---------- Plain feature lists (information, not buttons, so no box) ---------- */
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); }
-.features--2 { grid-template-columns: repeat(2, 1fr); }
-.feature { padding-top: 22px; border-top: 2px solid var(--text); display: grid; gap: 8px; align-content: start; }
-.feature h3 { font-size: 21px; letter-spacing: -0.02em; line-height: 1.25; }
-.feature p { color: var(--muted); font-size: 16px; }
-.feature .card__icon { margin-bottom: 4px; }
-@media (max-width: 860px) { .features, .features--2 { grid-template-columns: 1fr; } }
-
 /* ---------- Team ---------- */
-.person { display: flex; gap: 18px; align-items: flex-start; }
-.person .avatar { flex: none; }
-.person h3 { font-size: 20px; letter-spacing: -0.02em; }
-.person__role { color: var(--brand); font-weight: 600; font-size: 15px; margin: 2px 0 6px; }
-.person p:not(.person__role) { color: var(--muted); font-size: 16px; }
 .avatar { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: #fff; background: var(--flame); margin-bottom: 6px; }
 
 /* ---------- Final CTA ---------- */

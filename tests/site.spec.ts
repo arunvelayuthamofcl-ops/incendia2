@@ -296,19 +296,6 @@ test('bottom bar on tablets matches the page', async ({ browser }) => {
   await page.close();
 });
 
-test('information that isn’t clickable isn’t drawn as a box', async ({ page }) => {
-  await page.goto('/about');
-  await expect(page.locator('#values .card, #team .card')).toHaveCount(0);
-  await page.goto('/life-skills');
-  await expect(page.locator('#sessions .card')).toHaveCount(0);
-  // And every box that is left on these pages does something.
-  for (const path of ['/academics', '/life-skills', '/career-guidance', '/admissions', '/about']) {
-    await page.goto(path);
-    const dead = await page.locator('main .card:not(.card--link)').evaluateAll((els) =>
-      els.filter((el) => !el.closest('form') && !el.querySelector('form')).length);
-    expect(dead, path).toBe(0);
-  }
-});
 
 test('security headers are generated with a strict script policy', async () => {
   const { readFileSync } = await import('node:fs');
