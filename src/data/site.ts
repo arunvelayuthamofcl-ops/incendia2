@@ -156,10 +156,10 @@ export const demoExamples = [
   },
   {
     subject: 'Maths',
-    icon: 'dice-5',
-    title: 'Roll for probability',
-    clip: 'demo-dice',
-    text: 'Students run the experiment, then discover the formula from their own data.',
+    icon: 'chart-spline',
+    title: 'Will the six clear the rope?',
+    clip: 'demo-six',
+    text: 'Pause a real cricket shot, plot the ball’s path — then let a quadratic predict where it lands.',
   },
 ];
 
