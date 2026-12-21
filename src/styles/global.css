@@ -152,9 +152,10 @@ ul { margin: 0; padding: 0; list-style: none; }
 .menu nav a { font-size: 30px; font-weight: 750; letter-spacing: -0.03em; padding: 8px 0; }
 .menu__foot { margin-top: auto; display: grid; gap: 10px; padding-top: 16px; }
 
-/* Mobile bottom action bar (Apple Store style) */
+/* Bottom action bar on phones and tablets (Apple Store style): shown
+   wherever the header's own Book button is hidden. */
 .action-bar { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 1060px) {
   .action-bar {
     display: flex; gap: 10px; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
@@ -162,8 +163,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     border-top: 1px solid rgb(0 0 0 / 0.08);
   }
   .action-bar .btn { flex: 1; min-height: 48px; }
-  .action-bar .btn--whatsapp { flex: 0 0 auto; width: 52px; padding: 0; }
-  body { padding-bottom: 76px; }
+  .action-bar .btn--whatsapp { flex: 0 0 auto; padding: 0 18px; gap: 8px; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 721px) and (max-width: 1060px) {
+  .action-bar { justify-content: center; }
+  .action-bar .btn { flex: 0 1 280px; }
 }
 
 /* ---------- Hero ---------- */
@@ -236,6 +241,41 @@ ul { margin: 0; padding: 0; list-style: none; }
 button.card__stretch { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 button.card__stretch:focus-visible { outline: none; }
 button.card__stretch:focus-visible::after { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* ---------- Video preview cards (Netflix-style) ----------
+   Rest the mouse on a card: it grows into a larger preview with the demo
+   clip playing on top. Mouse only; touch and keyboard use the card itself. */
+.vpop { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .vcard.is-pop { z-index: 6; }
+  .vpop {
+    display: block; position: absolute; z-index: 6; top: -24px; left: -12%; width: 124%;
+    border-radius: 18px; overflow: hidden; background: var(--ink-2); color: var(--on-dark); cursor: pointer;
+    box-shadow: 0 34px 90px -12px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+    opacity: 0; visibility: hidden; transform: scale(0.82); transform-origin: center top; pointer-events: none;
+    transition: opacity .22s ease, transform .38s cubic-bezier(.2,.7,.2,1), visibility 0s linear .38s;
+  }
+  .vcard[data-origin='left'] .vpop { left: 0; transform-origin: left top; }
+  .vcard[data-origin='right'] .vpop { left: auto; right: 0; transform-origin: right top; }
+  .vcard.is-pop .vpop { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+}
+.vpop__media { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.vpop__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vcard .vpop__live { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; color: #fff; letter-spacing: .04em; text-transform: none; font-size: 12.5px; }
+.vpop__dot { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; box-shadow: 0 0 0 0 rgb(239 68 68 / .7); animation: live 1.6s infinite; }
+@keyframes live { 70% { box-shadow: 0 0 0 8px rgb(239 68 68 / 0); } 100% { box-shadow: 0 0 0 0 rgb(239 68 68 / 0); } }
+.vpop__body { padding: 16px 18px 18px; display: grid; gap: 4px; }
+.vcard .vpop__kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-bright); }
+.vcard .vpop__title { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; color: #fff; }
+.vpop__actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.vcard .vpop__note { font-size: 13.5px; color: var(--on-dark-muted); }
+@media (prefers-reduced-motion: reduce) { .vpop { transition: none; } .vpop__dot { animation: none; } }
+
+/* Buttons inside a clickable card sit above the card-wide click area. */
+.card__action { position: relative; z-index: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .plan--featured.card--link:hover { border-color: var(--ink); box-shadow: 0 26px 60px -18px rgb(0 0 0 / 0.5); }
+}
+.plan--featured .card__more { color: var(--brand-bright); }
 .card__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgb(194 65 12 / 0.08); color: var(--brand); margin-bottom: 6px; }
 .card h3 { font-size: 20px; letter-spacing: -0.02em; line-height: 1.25; }
 .card p { color: var(--muted); font-size: 16px; }
@@ -278,6 +318,9 @@ button.card__stretch:focus-visible::after { outline: 3px solid var(--brand); out
   scrollbar-width: none;
 }
 .rail::-webkit-scrollbar { display: none; }
+/* While a card is previewing, its neighbours slide aside. Without this the
+   browser re-snaps the row to the moved cards, which reads as a scroll. */
+.rail.is-peeking { scroll-snap-type: none; }
 @media (min-width: 1240px) {
   .rail { padding-left: calc((100vw - var(--max)) / 2); padding-right: calc((100vw - var(--max)) / 2); margin-left: calc((100vw - var(--max)) / -2); margin-right: calc((100vw - var(--max)) / -2); scroll-padding-left: calc((100vw - var(--max)) / 2); }
 }
@@ -367,7 +410,16 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 .dialog__body { padding: clamp(24px, 4vw, 40px); }
 .dialog__close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 999px; border: 0; background: rgb(0 0 0 / 0.06); cursor: pointer; display: grid; place-items: center; z-index: 2; }
 .dialog__close:hover { background: rgb(0 0 0 / 0.1); }
-.module-dialog .dialog__hero { padding: 28px clamp(24px, 4vw, 40px) 28px; color: #fff; position: relative; }
+.peek .dialog__hero { padding: 28px clamp(24px, 4vw, 40px) 28px; color: #fff; position: relative; overflow: hidden; }
+.plan-peek .dialog__hero { background: var(--ink); }
+.plan-peek .dialog__hero::before { content: ''; position: absolute; width: 520px; height: 520px; right: -240px; bottom: -320px; background: radial-gradient(circle, rgb(249 115 22 / 0.5), transparent 65%); }
+.plan-peek .dialog__hero > * { position: relative; }
+.plan-peek__price { margin-top: 18px; font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.plan-peek__price span { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--on-dark-muted); }
+.plan-peek__approx { margin-top: 8px; font-size: 15px; color: var(--brand-bright); font-weight: 600; }
+.peek-h { font-size: 15px; font-weight: 700; margin: 22px 0 10px; }
+.peek-h:first-child { margin-top: 0; }
+.peek-steps { padding-left: 20px; display: grid; gap: 6px; color: #3a3a3c; font-size: 15.5px; }
 .module-dialog .dialog__hero .icon { width: 48px; height: 48px; margin-bottom: 16px; }
 .dialog__kicker { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 .dialog__title { font-size: 36px; margin-top: 6px; outline: none; }
@@ -380,7 +432,7 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 /* Notion "side peek": on wide screens the module opens as a panel on the
    right, without a backdrop, so the cards stay visible and clickable. */
 @media (min-width: 900px) {
-  .module-dialog.is-side {
+  .peek.is-side {
     position: fixed; z-index: 55; inset: calc(var(--stick, var(--header-h)) + 12px) 12px auto auto; margin: 0;
     width: min(460px, 42vw); height: auto; max-height: calc(100dvh - var(--stick, var(--header-h)) - 24px); border-radius: 20px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.06);
@@ -388,7 +440,7 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
   }
   @keyframes peek-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 }
-@media (prefers-reduced-motion: reduce) { .module-dialog.is-side { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .peek.is-side { animation: none; } }
 
 /* ---------- Forms ---------- */
 .form { display: grid; gap: 18px; }
@@ -466,7 +518,9 @@ dialog[open] { animation: pop .28s cubic-bezier(.2,.7,.2,1); }
 
 /* ---------- Fees ---------- */
 .plan { padding: 30px; gap: 12px; }
-.plan__price { font-size: 42px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-top: 10px; }
+.plan .plan__approx { color: var(--brand); font-size: 14.5px; font-weight: 600; margin-top: -6px; }
+.plan--featured.plan .plan__approx { color: var(--brand-bright); }
+.plan .plan__price, .plan__price { font-size: 42px; color: inherit; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-top: 10px; }
 .plan__per { color: var(--muted); font-size: 15px; }
 .plan--featured { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
 .plan--featured .plan__per, .plan--featured p { color: var(--on-dark-muted); }

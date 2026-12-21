@@ -6,11 +6,13 @@ import Icon from '../components/Icon.astro';
 import WeekTable from '../components/WeekTable.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ClassStory from '../components/ClassStory.astro';
+import PlanCard from '../components/PlanCard.astro';
+import PlanPeeks from '../components/PlanPeeks.astro';
 import { boardDetails, demoExamples, plans } from '../data/site';
 const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
 ---
 
-<Base title="Academics" description="Demonstration-led tuition for Grades 9–12 — CBSE, ICSE, IB and State boards — in Indiranagar, Bengaluru. Weekly tests, small batches, free demo class.">
+<Base interest="Academics" title="Academics" description="Demonstration-led tuition for Grades 9–12 — CBSE, ICSE, IB and State boards — in Indiranagar, Bengaluru. Weekly tests, small batches, free demo class.">
   <PageHero crumb="Academics" eyebrow="Academics · Grades 9–12" title="Board coaching that starts with a demonstration." lead="Maths and Sciences taught by showing first: experiments, models and real examples, then board-style practice and weekly tests.">
     <button class="btn btn--primary btn--lg" type="button" data-demo="Academics">Book a free demo class</button>
     <a class="btn btn--ghost-dark btn--lg" href="#fees">See fees</a>
@@ -47,11 +49,26 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
       <h3 class="h3 reveal" style="margin-top:72px;font-size:clamp(22px,2.4vw,28px)">The same approach in every subject</h3>
       <div class="grid grid--3" style="margin-top:24px">
         {demoExamples.map((d) => (
-          <article class="card reveal">
+          <article class="card card--link reveal vcard" data-vcard>
             <div class="card__icon"><Icon name={d.icon} size={24} /></div>
             <p class="eyebrow" style="font-size:12.5px">{d.subject}</p>
-            <h3>{d.title}</h3>
+            <h3><button class="card__stretch" type="button" data-demo="Academics" data-demo-note={`Demo: ${d.title} (${d.subject})`}>{d.title}</button></h3>
             <p>{d.text}</p>
+            <span class="card__more">See it in a free demo <Icon name="arrow-right" size={18} /></span>
+            <!-- Netflix-style preview (mouse only): the card grows and the clip plays. -->
+            <div class="vpop" aria-hidden="true">
+              <div class="vpop__media">
+                <video muted loop playsinline preload="none" poster={`/media/${d.clip}.jpg`} data-src={`/media/${d.clip}.mp4`}></video>
+              </div>
+              <div class="vpop__body">
+                <p class="vpop__kicker">{d.subject}<span class="vpop__live"><span class="vpop__dot"></span>Live demo</span></p>
+                <p class="vpop__title">{d.title}</p>
+                <div class="vpop__actions">
+                  <button class="btn btn--primary btn--sm" type="button" tabindex="-1" data-demo="Academics" data-demo-note={`Demo: ${d.title} (${d.subject})`}>Book this demo</button>
+                  <span class="vpop__note">Free · in class, for real</span>
+                </div>
+              </div>
+            </div>
           </article>
         ))}
       </div>
@@ -76,20 +93,12 @@ const fees = plans.filter((p) => p.id === 'board-prep' || p.id === 'ib');
         <h2 class="h2">Simple, upfront fees.</h2>
       </div>
       <div class="grid grid--2">
-        {fees.map((p) => (
-          <article class="card plan reveal">
-            <p class="eyebrow" style="font-size:12.5px">{p.for}</p>
-            <h3>{p.name}</h3>
-            <p class="plan__price">{p.price}</p>
-            <p class="plan__per">for {p.duration}</p>
-            <ul class="checks">{p.includes.map((t) => <li><Icon name="check" size={18} />{t}</li>)}</ul>
-            <button class="btn btn--dark" type="button" data-demo="Academics" data-demo-note={`Plan: ${p.name}`} style="margin-top:auto">Book a free demo</button>
-          </article>
-        ))}
+        {fees.map((p) => <PlanCard plan={p} />)}
       </div>
       <p style="margin-top:24px"><a class="link" href="/admissions#fees">All plans, including the Full Pathway →</a></p>
     </div>
   </section>
 
   <CtaBand interest="Academics" />
+  <PlanPeeks items={fees} group="plans" />
 </Base>

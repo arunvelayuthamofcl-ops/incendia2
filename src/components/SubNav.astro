@@ -10,7 +10,7 @@ interface Props {
 const { name, links, interest } = Astro.props;
 ---
 
-<nav class="subnav" aria-label={`${name} sections`} data-subnav>
+<nav class="subnav" aria-label={`${name} sections`} data-subnav data-src="sub-menu">
   <div class="wrap subnav__inner">
     <a class="subnav__name" href="#main">{name}</a>
     <div class="subnav__links">

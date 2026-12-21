@@ -1,5 +1,6 @@
 // Site-wide behaviour: demo form, dialogs, rails and scroll reveals.
 import { buildMessage, openWhatsApp } from './whatsapp';
+import { sourceOf, track, withRef } from './analytics';
 
 const WHATSAPP = document.documentElement.dataset.whatsapp ?? '';
 
@@ -7,12 +8,13 @@ const WHATSAPP = document.documentElement.dataset.whatsapp ?? '';
 const wide = window.matchMedia('(min-width: 900px)');
 let returnFocus: HTMLElement | null = null;
 
-const isSidePeek = (d: HTMLDialogElement) => d.classList.contains('module-dialog') && wide.matches;
+// Module and plan panels are "peeks": side panels on wide screens.
+const isSidePeek = (d: HTMLDialogElement) => d.classList.contains('peek') && wide.matches;
 
 function openDialog(dialog: HTMLDialogElement, from?: HTMLElement | null) {
   if (from) returnFocus = from;
-  // Only one module panel at a time.
-  document.querySelectorAll<HTMLDialogElement>('dialog.module-dialog[open]').forEach((d) => d !== dialog && d.close());
+  // Only one panel at a time.
+  document.querySelectorAll<HTMLDialogElement>('dialog.peek[open]').forEach((d) => d !== dialog && d.close());
   if (dialog.open) return;
   if (isSidePeek(dialog)) {
     // Notion-style side peek: non-modal, so the cards stay usable.
@@ -57,22 +59,24 @@ document.addEventListener('click', (e) => {
   if (dialog) {
     e.preventDefault();
     openDialog(dialog, trigger);
+    track('details_open', { panel: dialog.id });
   }
 });
 
-// Previous / next module inside a module panel.
-const modules = [...document.querySelectorAll<HTMLDialogElement>('dialog.module-dialog')];
+// Previous / next inside a panel: moves between panels of the same group
+// (the 12 modules, or the fee plans on the page).
 document.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-peek]');
   if (!btn) return;
   const current = btn.closest('dialog') as HTMLDialogElement;
-  const i = modules.indexOf(current);
-  const next = modules[(i + (btn.dataset.peek === 'next' ? 1 : -1) + modules.length) % modules.length];
+  const group = [...document.querySelectorAll<HTMLDialogElement>(`dialog.peek[data-group="${current.dataset.group}"]`)];
+  const i = group.indexOf(current);
+  const next = group[(i + (btn.dataset.peek === 'next' ? 1 : -1) + group.length) % group.length];
   const keepModal = current.open && !current.classList.contains('is-side');
   current.close();
   if (keepModal) { next.classList.remove('is-side'); next.showModal(); } else openDialog(next);
   // Keep the matching card in view behind the panel.
-  document.querySelector(`[data-open-dialog="${next.id}"]`)?.closest('.tile')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  document.querySelector(`[data-open-dialog="${next.id}"]`)?.closest('.tile, .card')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 });
 
 // ---------- Netflix hover preview ----------
@@ -91,6 +95,9 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
     active = null;
   };
   const peek = (tile: HTMLElement) => {
+    // Snapping stays off until the mouse leaves the row (see the CSS note),
+    // including the instant between one preview closing and the next opening.
+    track?.classList.add('is-peeking');
     clear();
     active = tile;
     const scale = 1.16;
@@ -126,12 +133,60 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
   (track ?? root.querySelector('.tile-grid'))?.addEventListener('pointerleave', () => {
     window.clearTimeout(timer);
     clear();
+    track?.classList.remove('is-peeking');
   });
-  track?.addEventListener('scroll', () => { window.clearTimeout(timer); clear(); }, { passive: true });
+  // A real scroll closes the preview. Ignore the few-pixel nudges the browser
+  // makes when neighbouring cards slide aside, or the preview would shut
+  // the moment it opens (this happened after the row had been scrolled).
+  let lastLeft = track?.scrollLeft ?? 0;
+  track?.addEventListener('scroll', () => {
+    if (Math.abs(track.scrollLeft - lastLeft) < 24) return;
+    lastLeft = track.scrollLeft;
+    window.clearTimeout(timer); clear();
+    track.classList.remove('is-peeking');
+  }, { passive: true });
+  track?.addEventListener('scrollend', () => { lastLeft = track.scrollLeft; });
+});
+
+// ---------- Video preview cards (Netflix-style) ----------
+// Rest the mouse on a card and it grows into a preview with its clip
+// playing. The clip only downloads on first hover. With reduced motion the
+// preview opens on its still image and the clip doesn't play.
+document.querySelectorAll<HTMLElement>('[data-vcard]').forEach((card) => {
+  const pop = card.querySelector<HTMLElement>('.vpop');
+  const video = card.querySelector<HTMLVideoElement>('video');
+  if (!pop || !video) return;
+  let timer = 0;
+  const open = () => {
+    // Grow away from the edge of the row, so the preview stays on screen.
+    const row = card.parentElement!.getBoundingClientRect();
+    const r = card.getBoundingClientRect();
+    card.dataset.origin = r.left - row.left < 8 ? 'left' : row.right - r.right < 8 ? 'right' : 'center';
+    if (!video.src) video.src = video.dataset.src!;
+    card.classList.add('is-pop');
+    if (!reduced.matches) { video.currentTime = 0; video.play().catch(() => {}); }
+    track('preview_play', { clip: video.dataset.src!.split('/').pop()! });
+  };
+  const close = () => {
+    window.clearTimeout(timer);
+    card.classList.remove('is-pop');
+    video.pause();
+  };
+  card.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+    timer = window.setTimeout(open, reduced.matches ? 150 : 380);
+  });
+  card.addEventListener('pointerleave', close);
+  // Clicking anywhere on the preview does what clicking the card does.
+  pop.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    card.querySelector<HTMLElement>('.card__stretch')?.click();
+  });
 });
 
 // ---------- Demo form ----------
 const demoDialog = document.getElementById('demo-dialog') as HTMLDialogElement | null;
+let demoSource = '';
 
 /** Any element with data-demo opens the demo form; its value pre-ticks an interest. */
 document.addEventListener('click', (e) => {
@@ -146,6 +201,8 @@ document.addEventListener('click', (e) => {
   });
   form.querySelector<HTMLElement>('[data-sent]')?.setAttribute('hidden', '');
   (form.elements.namedItem('note') as HTMLInputElement).value = trigger.dataset.demoNote ?? '';
+  demoSource = sourceOf(trigger);
+  track('book_demo_open', { source: demoSource });
   // Close any other open dialog (e.g. a module's details) first.
   document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d !== demoDialog && d.close());
   openDialog(demoDialog);
@@ -177,7 +234,10 @@ document.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form
       'Interested in': data.getAll('interest').join(', '),
       About: String(data.get('note') ?? ''),
     });
-    openWhatsApp(WHATSAPP, message);
+    // The pop-up form reports the button that opened it; the Contact page form reports itself.
+    const source = form.closest('#demo-dialog') ? demoSource || sourceOf(form) : sourceOf(form);
+    openWhatsApp(WHATSAPP, withRef(message, source));
+    track('demo_form_sent', { source });
     form.querySelector<HTMLElement>('[data-sent]')?.removeAttribute('hidden');
   });
   form.addEventListener('input', (e) => {
@@ -191,7 +251,21 @@ document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-whatsapp-message]');
   if (!el) return;
   e.preventDefault();
-  openWhatsApp(WHATSAPP, el.dataset.whatsappMessage!);
+  const source = sourceOf(el);
+  openWhatsApp(WHATSAPP, withRef(el.dataset.whatsappMessage!, source));
+  track('whatsapp_click', { source });
+});
+
+// Plain WhatsApp links: add where they were tapped just before they open.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="https://wa.me/"]');
+  if (!a) return;
+  const source = sourceOf(a);
+  const url = new URL(a.href);
+  const text = url.searchParams.get('text') ?? "Hi Incendia! I'd like to know more.";
+  url.searchParams.set('text', withRef(text.replace(/\n\nRef: .*$/s, ''), source));
+  a.href = url.href;
+  track('whatsapp_click', { source });
 });
 
 // ---------- Rails ----------
