@@ -182,6 +182,30 @@ test('Netflix preview: resting on a module grows it and its Book button pre-fill
   await expect(page.locator('#demo-dialog input[name="note"]')).toHaveValue('Life-skills module: Digital Citizenship');
 });
 
+test('Netflix preview still works on every card after the row is scrolled sideways', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover only exists with a mouse');
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await page.goto('/');
+  const rail = page.locator('[data-rail] .rail').first();
+  await rail.scrollIntoViewIfNeeded();
+  const box = (await rail.boundingBox())!;
+  await page.mouse.move(box.x + 200, box.y + box.height / 2);
+  await page.mouse.wheel(1300, 0); // scroll the row, as with a trackpad
+  await expect.poll(() => rail.evaluate((r) => r.scrollLeft)).toBeGreaterThan(1000);
+  await page.mouse.move(5, 5);
+  const tiles = page.locator('[data-rail] [data-tile]');
+  let checked = 0;
+  for (let i = 0; i < (await tiles.count()); i++) {
+    const b = await tiles.nth(i).boundingBox();
+    if (!b || b.x < box.x || b.x + b.width > box.x + box.width) continue; // only fully visible cards
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 });
+    await page.waitForTimeout(600); // a re-snap used to close the preview the moment it opened
+    await expect(tiles.nth(i)).toHaveClass(/is-peek/);
+    checked++;
+  }
+  expect(checked).toBeGreaterThan(3);
+});
+
 test('Notion side peek: module opens beside the cards, steps through modules, Escape closes', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones use a bottom sheet');
   await page.goto('/life-skills');

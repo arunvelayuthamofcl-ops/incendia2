@@ -318,6 +318,9 @@ button.card__stretch:focus-visible::after { outline: 3px solid var(--brand); out
   scrollbar-width: none;
 }
 .rail::-webkit-scrollbar { display: none; }
+/* While a card is previewing, its neighbours slide aside. Without this the
+   browser re-snaps the row to the moved cards, which reads as a scroll. */
+.rail.is-peeking { scroll-snap-type: none; }
 @media (min-width: 1240px) {
   .rail { padding-left: calc((100vw - var(--max)) / 2); padding-right: calc((100vw - var(--max)) / 2); margin-left: calc((100vw - var(--max)) / -2); margin-right: calc((100vw - var(--max)) / -2); scroll-padding-left: calc((100vw - var(--max)) / 2); }
 }

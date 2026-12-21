@@ -95,6 +95,9 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
     active = null;
   };
   const peek = (tile: HTMLElement) => {
+    // Snapping stays off until the mouse leaves the row (see the CSS note),
+    // including the instant between one preview closing and the next opening.
+    track?.classList.add('is-peeking');
     clear();
     active = tile;
     const scale = 1.16;
@@ -130,8 +133,19 @@ document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
   (track ?? root.querySelector('.tile-grid'))?.addEventListener('pointerleave', () => {
     window.clearTimeout(timer);
     clear();
+    track?.classList.remove('is-peeking');
   });
-  track?.addEventListener('scroll', () => { window.clearTimeout(timer); clear(); }, { passive: true });
+  // A real scroll closes the preview. Ignore the few-pixel nudges the browser
+  // makes when neighbouring cards slide aside, or the preview would shut
+  // the moment it opens (this happened after the row had been scrolled).
+  let lastLeft = track?.scrollLeft ?? 0;
+  track?.addEventListener('scroll', () => {
+    if (Math.abs(track.scrollLeft - lastLeft) < 24) return;
+    lastLeft = track.scrollLeft;
+    window.clearTimeout(timer); clear();
+    track.classList.remove('is-peeking');
+  }, { passive: true });
+  track?.addEventListener('scrollend', () => { lastLeft = track.scrollLeft; });
 });
 
 // ---------- Video preview cards (Netflix-style) ----------
